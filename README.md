@@ -33,6 +33,18 @@ $ flutter run --flavor production --target lib/main_production.dart
 
 _\*Wade works on iOS, Android, Web, macOS, Linux, and Windows._
 
+### Linux rendering baseline
+
+The app currently displays the Flutter Scene rendering baseline. To run it on
+Linux:
+
+```sh
+flutter run -d linux --enable-flutter-gpu --target lib/main_development.dart
+```
+
+The app displays a slowly rotating cube after scene resources load. Fluid
+simulation support is still under development.
+
 ---
 
 ## Running Tests 🧪
@@ -82,10 +94,6 @@ This project follows the [official internationalization guide for Flutter][inter
 ```arb
 {
     "@@locale": "en",
-    "counterAppBarTitle": "Counter",
-    "@counterAppBarTitle": {
-        "description": "Text shown in the AppBar of the Counter Page"
-    },
     "helloWorld": "Hello World",
     "@helloWorld": {
         "description": "Hello World greeting."
@@ -139,10 +147,6 @@ Update the `CFBundleLocalizations` array in the `Info.plist` at `ios/Runner/Info
 ```arb
 {
     "@@locale": "es",
-    "counterAppBarTitle": "Contador",
-    "@counterAppBarTitle": {
-        "description": "Texto mostrado en la AppBar de la página del contador"
-    },
     "helloWorld": "Hola Mundo",
     "@helloWorld": {
         "description": "Saludo Hola Mundo."
