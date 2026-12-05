@@ -31,7 +31,8 @@ $ flutter run --flavor staging --target lib/main_staging.dart
 $ flutter run --flavor production --target lib/main_production.dart
 ```
 
-_\*Wade works on iOS, Android, Web, macOS, Linux, and Windows._
+The Flutter scaffold includes iOS, Android, Web, macOS, Linux, and Windows.
+Native fluid simulation is currently being investigated on Linux.
 
 ### Linux rendering baseline
 
@@ -44,6 +45,18 @@ flutter run -d linux --enable-flutter-gpu --target lib/main_development.dart
 
 The app displays a slowly rotating cube after scene resources load. Fluid
 simulation support is still under development.
+
+### Standalone fluid experiment
+
+The [fluid probe](tools/fluid_probe/README.md) builds a pinned SPlisHSPlasH solver
+and runs a three-dimensional tank with controlled vibration and physical
+viscosity. It includes quiet controls, decay comparisons, numerical refinements,
+and particle/measurement exports. See its build and run instructions before
+connecting the solver to the Flutter application.
+The [experiment results](tools/fluid_probe/RESULTS.md) record the validated
+response and numerical limits. The [runtime investigation](tools/fluid_probe/RUNTIME_RESULTS.md)
+records a five-minute capacity result with more than 20% headroom, alongside
+the remaining deadline-jitter and compression limits.
 
 ---
 
