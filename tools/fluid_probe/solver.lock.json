@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/InteractiveComputerGraphics/SPlisHSPlasH.git",
+  "revision": "043c373094728d599f4b3999a043fe6520bae662",
+  "adhesion_patch_sha256": "7bb9fef7fb0e593be668fb7642be16123c3ac928633b32642e142f9385c5f700",
+  "dependencies": {
+    "CompactNSearch": "4d07da2ed7c3f7fe084c9b7f22273d045d7ead51",
+    "Discregrid": "ddf20dc0480874bf02e0bdc6ded76c1f101b17fb",
+    "GenericParameters": "a4e2744eea526270cfe38b826440d09f66473316"
+  }
+}

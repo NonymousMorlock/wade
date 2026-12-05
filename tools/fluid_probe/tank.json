@@ -1,0 +1,21 @@
+{
+  "width_m": 0.24,
+  "depth_m": 0.16,
+  "height_m": 0.24,
+  "fill_m": 0.08,
+  "radius_m": 0.006666666666666667,
+  "dt_s": 0.002,
+  "settle_s": 1.5,
+  "duration_s": 3.0,
+  "settle_nu_m2_s": 0.001,
+  "wall_nu_m2_s": 0.0,
+  "nu_m2_s": 0.000001,
+  "kick_m_s": 0.03,
+  "acceleration_m_s2": 6.0,
+  "frequency_hz": 6.0,
+  "ramp_s": 0.25,
+  "surface_coefficient": 0.05,
+  "sample_interval_s": 0.02,
+  "snapshot_interval_s": 0.1,
+  "snapshots": false
+}

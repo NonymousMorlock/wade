@@ -1,0 +1,25 @@
+diff --git a/SPlisHSPlasH/SPHKernels.h b/SPlisHSPlasH/SPHKernels.h
+index c0bbcf2..0283c28 100644
+--- a/SPlisHSPlasH/SPHKernels.h
++++ b/SPlisHSPlasH/SPHKernels.h
+@@ -477,7 +477,8 @@ namespace SPH
+ 			if (r2 <= radius2)
+ 			{
+ 				if (r > 0.5*m_radius)
+-					res = m_k*pow(-static_cast<Real>(4.0)*r2 / m_radius + static_cast<Real>(6.0)*r - static_cast<Real>(2.0)*m_radius, static_cast<Real>(0.25));
++					// Factor the polynomial to avoid cancellation at the support edge.
++					res = m_k*pow(static_cast<Real>(2.0)*(m_radius-r)*(static_cast<Real>(2.0)*r/m_radius-static_cast<Real>(1.0)), static_cast<Real>(0.25));
+ 			}
+ 			return res;
+ 		}
+@@ -490,8 +491,8 @@ namespace SPH
+ 			if (r2 <= radius2)
+ 			{
+ 				const Real rl = sqrt(r2);
+-				if (rl > 0.5*m_radius)
+-					res = m_k*pow(-static_cast<Real>(4.0)*r2 / m_radius + static_cast<Real>(6.0)*rl - static_cast<Real>(2.0)*m_radius, static_cast<Real>(0.25));
++				if (rl > 0.5*m_radius && rl <= m_radius)
++					res = m_k*pow(static_cast<Real>(2.0)*(m_radius-rl)*(static_cast<Real>(2.0)*rl/m_radius-static_cast<Real>(1.0)), static_cast<Real>(0.25));
+ 			}
+ 			return res;
+ 		}
