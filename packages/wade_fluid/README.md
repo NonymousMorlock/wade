@@ -69,6 +69,21 @@ estimates, plugin buffering limitations and remaining latency gates. Native
 delivery-to-Scene timing is recorded separately from estimated source-bin age;
 neither measurement includes hardware, filter or fluid response latency.
 
+`execution: FluidExecution.nativeThread` is an opt-in ownership experiment.
+The Dart isolate still schedules every batch and calls the synchronous ABI;
+one native OS thread constructs, advances, copies and destroys the solver.
+Its single command slot borrows caller buffers until completion and adds no
+work/snapshot queue. Destruction releases OpenMP resources and joins the owner.
+`nativeThreadRetained` additionally keeps its OpenMP team between calls; its
+idle CPU cost depends on the process wait policy. Neither mode is an app default.
+The additive ABI 2 operations `wade_create_execution` and `wade_thread_stats`
+require rebuilding the bridge. Six uint64 counters identify calls, caller and
+execution transitions, first/last execution TIDs and the last caller TID.
+The worker retains a reusable 48-byte stats allocation and copies transition
+counts/identity into snapshots. Metrics report cumulative counts since reset.
+A transition count is not a count of distinct threads or time spent migrating.
+See the [ownership measurements](../../tools/audio_probe/OWNERSHIP_RESULTS.md).
+
 The worker retains one reusable 48-byte metadata allocation and one 18,700-byte
 particle buffer. Each mixed particle record is float32 x/y/z/speed plus uint32
 stable ID in native byte order. A pull request copies this into
@@ -98,6 +113,7 @@ ticks, rather than all batches. These measurements do not establish audio latenc
 
 ```sh
 python3 tools/fluid_probe/test_bridge.py
+python3 tools/fluid_probe/test_ownership.py
 # Add --physics PATH_TO_COMPLETED_SUITE to compare final energy with the probe.
 dart run tools/fluid_probe/check_worker.dart
 flutter analyze

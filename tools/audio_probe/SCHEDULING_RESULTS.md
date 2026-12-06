@@ -145,3 +145,8 @@ and bounded snapshot contract. Do not promote a smaller batch from headless
 timing alone. Smaller input buffers and a faster transducer still need separate
 PCM/forcing/refinement checks before controlled hardware response timing. The
 surface milestone remains deferred until the latency decision is explicit.
+
+The later [ownership follow-up](OWNERSHIP_RESULTS.md) tests the stable-thread
+hypothesis with actual caller/execution transition counters and same-AOT app
+comparisons. It also measures the retained defaults separately; those later
+populations do not replace the rejected 6 ms / 60 ms trial recorded here.

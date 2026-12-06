@@ -64,6 +64,12 @@ native idle-thread release and complete worker accounting. A sustained 6 ms
 batch trial failed the headroom gate, so the app retains its original worker
 cadence; smaller batches remain an opt-in probe.
 
+The [ownership follow-up](tools/audio_probe/OWNERSHIP_RESULTS.md) compares a
+native owner thread and intermediate batches in the same profile build. Direct
+execution recorded no caller-thread changes in these trials; native ownership
+did not establish a consistent timing improvement. The app keeps its defaults,
+with thread identity counters and opt-in modes available for further probes.
+
 See the [native package](packages/wade_fluid/README.md) for the ABI, ownership,
 build requirements, verification commands, and current platform limits.
 Integration measurements and saved captures are described in

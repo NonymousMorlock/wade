@@ -206,8 +206,9 @@ ALSA_CONFIG_PATH="$PWD/.local/audio/asound.conf" PULSE_SINK=wade_probe \
   -t tools/audio_probe/profile_scheduling.dart --dart-define=WADE_MEASURE=true
 ```
 
-Only this probe reads `WADE_BATCH_STEPS` (default 2) and
-`WADE_AUDIO_LOOKBEHIND_US` (default 60000). It injects an app-owned worker;
+Only this probe reads `WADE_BATCH_STEPS` (default 2),
+`WADE_AUDIO_LOOKBEHIND_US` (default 60000) and `WADE_EXECUTION` (default 0).
+It injects an app-owned worker;
 normal flavor entry points use the default worker. Change defines with a full
 relaunch. The saved first trial predates this entry point; its archived source
 and explicit post-trial default restoration are recorded separately.
@@ -229,3 +230,38 @@ python3 tools/audio_probe/check_native.py DIRECTORY --batch-steps 2 \
 The fixture hash must match and final energies must agree at all three
 viscosities. A more frequent compression sample is not a new continuum or
 per-step accuracy guarantee. See [scheduling results](SCHEDULING_RESULTS.md).
+
+For native ownership comparisons, build the bridge and use
+`benchmark_ownership.py DIRECTORY`. Each fresh-process case selects direct
+execution, a native owner that releases idle OpenMP resources, or a native owner
+that retains its team. `--steps 0 2 4 6` compares exact 30 Hz cadence (0) with
+6/12/18 ms batches. `--migrate` alternates two persistent serialized caller
+threads; `--spin-count 10000` explicitly tests another OpenMP wait setting.
+Physics, settling and final physical step count stay fixed. Preserve the script
+and library hashes and all failed/slow results. Headless results select app
+experiments; they do not establish an integrated improvement.
+
+The probe also accepts Linux runner arguments `--steps=0..12`,
+`--lookbehind-us=0..768000`, `--execution=0..2` (direct, owner with release,
+owner retaining its team). Arguments override define defaults. This lets one
+profile AOT build compare configurations without recompiling. For example,
+after `flutter build linux --profile -t tools/audio_probe/profile_scheduling.dart
+--dart-define=WADE_MEASURE=true`, launch the bundle with the same engine flags
+that `flutter run --enable-flutter-gpu` supplies:
+
+```sh
+ALSA_CONFIG_PATH="$PWD/.local/audio/asound.conf" PULSE_SINK=wade_probe \
+FLUTTER_ENGINE_SWITCHES=2 \
+FLUTTER_ENGINE_SWITCH_1=enable-dart-profiling=true \
+FLUTTER_ENGINE_SWITCH_2=enable-flutter-gpu=true \
+  build/linux/x64/profile/bundle/wade \
+  --steps=6 --lookbehind-us=80000 --execution=1
+```
+
+Create the isolated routes first as described above; do not change default audio
+devices. Keep source, AOT/bridge hashes, active-source logs and regular process
+samples for each trial. `assess_ownership.py DIRECTORY` validates archived and
+current runtime sources, library identities, whole active windows and execution
+counters. Incomplete trials are preserved and excluded. `plot_ownership.py`
+uses the recorded plotting environment to save PNG/SVG comparisons. See
+[ownership results](OWNERSHIP_RESULTS.md) for the decision and limitations.

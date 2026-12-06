@@ -7,6 +7,22 @@ Runtime measurements and the supported profile are in [RUNTIME_RESULTS.md](RUNTI
 The Linux Flutter prototype is documented in [INTEGRATION_RESULTS.md](INTEGRATION_RESULTS.md)
 and [the native package](../../packages/wade_fluid/README.md).
 
+Native thread ownership is a separate scheduling probe, documented in
+[OWNERSHIP_RESULTS.md](../audio_probe/OWNERSHIP_RESULTS.md). After building the
+bridge, `python3 tools/fluid_probe/test_ownership.py` checks changing serialized
+caller threads, atomic invalid-input rejection, repeated worlds, identical
+particle bytes and owner shutdown. The standalone handoff can also be checked
+without the solver:
+
+```sh
+clang++ -std=c++17 -pthread -fsanitize=thread -g -O1 \
+  tools/fluid_probe/test_owner.cpp -o /tmp/wade-owner-test
+/tmp/wade-owner-test
+```
+
+This requires a compiler with the ThreadSanitizer runtime. It checks the command
+handoff and exception/lifetime synchronization, not the solver's OpenMP code.
+
 ## Build and run
 
 Requirements: Git, Python 3 (standard library only), CMake 3.19+, a C++17 compiler,
