@@ -12,7 +12,12 @@ import 'package:wade/visualizer/fluid_scene.dart';
 import 'package:wade/visualizer/integration_metrics.dart';
 import 'package:wade_fluid/wade_fluid.dart';
 
-class const App({super.key}) extends StatefulWidget {
+class const App({
+  super.key,
+
+  /// Optional probe worker. This app owns and closes it with its state.
+  final FluidWorker? worker,
+}) extends StatefulWidget {
   @override
   State<App> createState() => _AppState();
 }
@@ -24,6 +29,7 @@ class _AppState extends State<App> {
   FluidScene? _view;
   FluidSnapshot? _latest;
   late final _experiment = ExperimentCubit(
+    worker: widget.worker,
     onSnapshot: (snapshot) => _latest = snapshot,
   );
   late final _metrics = IntegrationMetrics();

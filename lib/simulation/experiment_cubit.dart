@@ -19,8 +19,9 @@ class ExperimentState {
 
 /// Controls cross the isolate boundary. Particle packets bypass BLoC state.
 class ExperimentCubit extends Cubit<ExperimentState> {
-  new({required void Function(FluidSnapshot?) onSnapshot})
-    : _onSnapshot = onSnapshot,
+  new({required void Function(FluidSnapshot?) onSnapshot, FluidWorker? worker})
+    : _worker = worker ?? FluidWorker(),
+      _onSnapshot = onSnapshot,
       super(const ExperimentState()) {
     _subscription = _worker.snapshots.listen(
       onSnapshot,
@@ -28,7 +29,7 @@ class ExperimentCubit extends Cubit<ExperimentState> {
     );
   }
 
-  final _worker = FluidWorker();
+  final FluidWorker _worker;
   late final StreamSubscription<FluidSnapshot> _subscription;
   final void Function(FluidSnapshot?) _onSnapshot;
   bool _ready = false;
