@@ -88,7 +88,8 @@ def run(args):
             "build": json.loads(build_path.read_text()) if build_path.exists() else None,
             "platform": platform.platform(), "cpu": cpu,
             "logical_cpus": os.cpu_count(), "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "probe_source_sha256": hashlib.sha256((HERE / "probe.cpp").read_bytes()).hexdigest()}, indent=2) + "\n")
+            "probe_source_sha256": hashlib.sha256((HERE / "probe.cpp").read_bytes()).hexdigest(),
+            "world_source_sha256": hashlib.sha256((HERE.parent.parent / "packages/wade_fluid/native/world.h").read_bytes()).hexdigest()}, indent=2) + "\n")
     env = {**os.environ, "OMP_NUM_THREADS": str(args.threads), "OMP_DYNAMIC": "FALSE"}
     summaries, failures = {}, {}
     for index, (name, overrides) in enumerate(selected.items(), 1):

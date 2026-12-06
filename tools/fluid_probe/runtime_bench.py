@@ -36,6 +36,7 @@ def run(args):
                if line.startswith("model name"))
     manifest = {"binary": str(binary), "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
         "probe_source_sha256": hashlib.sha256((HERE / "probe.cpp").read_bytes()).hexdigest(),
+            "world_source_sha256": hashlib.sha256((HERE.parent.parent / "packages/wade_fluid/native/world.h").read_bytes()).hexdigest(),
         "cpu": cpu, "platform": platform.platform(), "base": base,
         "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "profiles": {name: {"threads": n, "overrides": overrides} for name, (n, overrides) in profiles.items()}}

@@ -1,0 +1,1077 @@
+{
+  "recorded_date": "2026-12-05",
+  "measurement": "Linux profile-mode foreground synthetic drive, first 10-second window excluded from aggregate",
+  "hardware": "Intel Core i5-8300H, 4 physical / 8 logical cores",
+  "settings": {
+    "width_m": 0.24,
+    "depth_m": 0.16,
+    "height_m": 0.24,
+    "fill_m": 0.08,
+    "radius_m": 0.006666666666666667,
+    "dt_s": 0.003,
+    "settle_s": 1.5,
+    "duration_s": 3.0,
+    "settle_nu_m2_s": 0.001,
+    "wall_nu_m2_s": 0.0,
+    "nu_m2_s": 1e-06,
+    "kick_m_s": 0.03,
+    "acceleration_m_s2": 6.0,
+    "frequency_hz": 6.0,
+    "ramp_s": 0.25,
+    "surface_coefficient": 0.05,
+    "sample_interval_s": 0.02,
+    "snapshot_interval_s": 0.1,
+    "snapshots": false,
+    "pressure_error_percent": 0.05,
+    "divergence_error_percent": 0.1,
+    "runtime_snapshots": true,
+    "runtime_snapshot_hz": 30.0
+  },
+  "manifest": {
+    "platform": "Linux-7.3.6-100.fc43.x86_64-x86_64-with-glibc2.42",
+    "native_build": {
+      "solver_revision": "043c373094728d599f4b3999a043fe6520bae662",
+      "variant": "flutter",
+      "patch_sha256": "7bb9fef7fb0e593be668fb7642be16123c3ac928633b32642e142f9385c5f700",
+      "binary_sha256": "670b7622996c889cea832b731b60c8aba7cdc59d437015564943563742498efb",
+      "probe_source_sha256": "4e65e98475f0ba544042020c3fedb406fcb9f1d158ae2817f3876c5cb8ea8027",
+      "world_source_sha256": "3d323bb73187b4e7339f44a3197367af64aa98f13b8ddeb8deab902683b0a5f8",
+      "commands": [
+        [
+          "cmake",
+          "-S",
+          "/home/akundadababalei/StudioProjects/wade/.local/fluid_probe/SPlisHSPlasH",
+          "-B",
+          "/home/akundadababalei/StudioProjects/wade/.local/fluid_probe/flutter",
+          "-G",
+          "Unix Makefiles",
+          "-DCMAKE_BUILD_TYPE=Release",
+          "-DSPH_LIBS_ONLY=ON",
+          "-DUSE_THIRD_PARTY_METHODS=OFF",
+          "-DUSE_PYTHON_BINDINGS=OFF",
+          "-DUSE_DOUBLE_PRECISION=OFF",
+          "-DUSE_AVX=ON",
+          "-DUSE_PERFORMANCE_OPTIMIZATION=ON",
+          "-DCMAKE_PROJECT_INCLUDE=/home/akundadababalei/StudioProjects/wade/tools/fluid_probe/attach.cmake",
+          "-DWADE_FLUTTER_BRIDGE=ON",
+          "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+          "-DCMAKE_CXX_FLAGS=-fPIC",
+          "-DCMAKE_C_FLAGS=-fPIC"
+        ],
+        [
+          "cmake",
+          "--build",
+          "/home/akundadababalei/StudioProjects/wade/.local/fluid_probe/flutter",
+          "--target",
+          "wade_fluid_probe",
+          "wade_adhesion_test",
+          "wade_fluid",
+          "-j",
+          "3"
+        ]
+      ],
+      "bridge": {
+        "library_sha256": "48c2231b9a0511de1f19069967b02781bef88068b4f4b709ca7452ef66ecca49",
+        "source_sha256": {
+          "packages/wade_fluid/native/bridge.cpp": "44ef00fdbd72c2aec2f01fabe3e339f875c4552d1101da23d312a4a51467fbcd",
+          "packages/wade_fluid/native/exports.map": "1f7943019a4564f6e0155626a49097f08fbd2664fe10b12ab5c10987d2fbc9cc",
+          "packages/wade_fluid/native/runtime_config.h.in": "11beb692fab9f6cd78f1e449433f7fa574e1ec1dcb184d6d00e624eda2d8c6c7",
+          "packages/wade_fluid/native/wade_fluid.h": "8c9066fea767ceead653cd7bd2d0bd89022e03b5a583ee1cf2f23bce50b92f51",
+          "packages/wade_fluid/native/world.h": "3d323bb73187b4e7339f44a3197367af64aa98f13b8ddeb8deab902683b0a5f8",
+          "tools/fluid_probe/attach.cmake": "65c94bae8c43df4a4726e438d9b7d1f7d3e0aa2f7a5d640a03265153427c7621",
+          "tools/fluid_probe/patches/0001-stabilize-adhesion-kernel.patch": "7bb9fef7fb0e593be668fb7642be16123c3ac928633b32642e142f9385c5f700",
+          "tools/fluid_probe/runtime_profile.json": "89b8b8b9355f58e92f6d7c8888d174645d41d22cd8686f2d0be4b4e545efd05c",
+          "tools/fluid_probe/solver.lock.json": "1ce7b56511ca13abbacc0ea1ee32695e03a9094851a365bbaea634b157f47bac",
+          "tools/fluid_probe/target.cmake": "eea84646820c6b6bc05e139c8f4225792099f83398fe006fe1f4fc5275e65b05"
+        }
+      }
+    },
+    "command": "flutter run --profile -d linux --enable-flutter-gpu -t lib/main_development.dart --dart-define=WADE_MEASURE=true --dart-define=FLUTTER_SCENE_PROFILE=true",
+    "source_sha256": {
+      "lib/app/app.dart": "49dfaf053a2a0cda8b933277ecfbcddae996c263b79514269371eeffd62f2010",
+      "lib/app/view/app.dart": "e9ff10adadf825dbd2039ad7ce1ed833b1eb2ea6b16007075b2ad36e22e4e123",
+      "lib/bootstrap.dart": "6ab343fc17f65b58d2bb24036adfaaee72b0e9d4626453298ce3a58d0ac330e1",
+      "lib/l10n/gen/app_localizations.dart": "6099851184163ffcfdfb72b4d8db6829b0b82dfa6aaf693093f69c87d223a85c",
+      "lib/l10n/gen/app_localizations_en.dart": "31fbba1884cd184128f41067d9781ec2905f51de7f0c8d3dcac321d1f4b0dfa7",
+      "lib/l10n/gen/app_localizations_es.dart": "2332f4d41a0801680ab834e918077d3f87dfd4c11b63c5e63eea71afd72a4000",
+      "lib/l10n/l10n.dart": "090a6ae26e8a4e113641ed04c0c6826b9733edfc93afdd0eaa63f79e9509e72e",
+      "lib/main_development.dart": "79a06053e636e763783e97445fc1866a9c8f3fc3d5a38eab64e0edf6327423a3",
+      "lib/main_production.dart": "79a06053e636e763783e97445fc1866a9c8f3fc3d5a38eab64e0edf6327423a3",
+      "lib/main_staging.dart": "79a06053e636e763783e97445fc1866a9c8f3fc3d5a38eab64e0edf6327423a3",
+      "lib/simulation/experiment_cubit.dart": "1a6b659ff8403fe7838587c461f806678f2d3a698f2a5562b0373bc986c50b0e",
+      "lib/visualizer/fluid_scene.dart": "6291c5e24adf2b21be94f072f7908acc6d688a9fb43d1d6f08edefcfcc2ae85e",
+      "lib/visualizer/integration_metrics.dart": "97a15472994ea8dea5cc8ef1a158bc1f54d74253f112ac910235ee489879ef56",
+      "linux/CMakeLists.txt": "b1a9344a658ed8f24b3f551fd8ec568e50e72fd3ad589d8bb95ce54bdd156f82",
+      "packages/wade_fluid/lib/src/bindings.dart": "12f4acd31d19f12bfd887a0bf06be2d57243d28f5a4e8c842093bb9ad8de9fde",
+      "packages/wade_fluid/lib/src/model.dart": "04e363f90d1994b9eb804a322ce592babcbf458850929614a8f7e8319a1acc0d",
+      "packages/wade_fluid/lib/src/worker.dart": "5a76e71810394fdd6ee863da9176978f5dec43dd0f83a6154d6c9a3f998a7c6b",
+      "packages/wade_fluid/lib/src/worker_stub.dart": "b257997674fbec4f67a68b4005025179df5863662864c10564770a97597e7b6b",
+      "packages/wade_fluid/lib/wade_fluid.dart": "e7f77c905ae8c9ef3bfc0ccccf00333d4c9b3e76978e7e5c73ca47100c4f6eb2",
+      "packages/wade_fluid/native/bridge.cpp": "44ef00fdbd72c2aec2f01fabe3e339f875c4552d1101da23d312a4a51467fbcd",
+      "packages/wade_fluid/native/exports.map": "1f7943019a4564f6e0155626a49097f08fbd2664fe10b12ab5c10987d2fbc9cc",
+      "packages/wade_fluid/native/runtime_config.h.in": "11beb692fab9f6cd78f1e449433f7fa574e1ec1dcb184d6d00e624eda2d8c6c7",
+      "packages/wade_fluid/native/wade_fluid.h": "8c9066fea767ceead653cd7bd2d0bd89022e03b5a583ee1cf2f23bce50b92f51",
+      "packages/wade_fluid/native/world.h": "3d323bb73187b4e7339f44a3197367af64aa98f13b8ddeb8deab902683b0a5f8",
+      "pubspec.lock": "4760e9cbcb736d894e1f1c07d2f6b6ae8a84c995fbc88595179a4ac36ff9eccb"
+    },
+    "capture_resolution": "1280x720",
+    "physics_assessment": ".local/integration/physics-assessment.json",
+    "notes": "Full physics suite completed and other owned solvers stopped before profile measurement."
+  },
+  "summary": {
+    "complete_windows": 32,
+    "steady_seconds": 310.563931,
+    "steady_scene_fps": 29.99382436333213,
+    "steady_snapshot_hz": 29.845706712155184,
+    "final_recorded_simulation_s": 319.266,
+    "window_ranges": {
+      "scene_fps": [
+        29.8043756411928,
+        30.048937839928612
+      ],
+      "snapshot_hz": [
+        29.30597471073807,
+        30.006299329085067
+      ],
+      "ui_p95_ms": [
+        1.348,
+        1.545
+      ],
+      "raster_p95_ms": [
+        1.95,
+        2.508
+      ],
+      "snapshot_age_p95_ms": [
+        21.73,
+        43.969
+      ],
+      "transfer_p95_ms": [
+        1.667,
+        8.142
+      ],
+      "apply_p95_ms": [
+        0.103,
+        0.141
+      ],
+      "worker_p95_ms": [
+        26.05,
+        29.221
+      ],
+      "native_copy_p95_ms": [
+        0.006,
+        0.007
+      ],
+      "debt_max_ms": [
+        0.0,
+        103.071
+      ]
+    },
+    "memory": {
+      "samples": 47,
+      "sampled_seconds": 230.01522309199936,
+      "first_resident_mib": 277.48828125,
+      "last_resident_mib": 279.20703125,
+      "resident_range_mib": [
+        275.26953125,
+        284.5546875
+      ],
+      "peak_mib": 286.86328125
+    }
+  },
+  "physics_checks": {
+    "passed": true,
+    "checks": 99
+  },
+  "windows": [
+    {
+      "seconds": 10.016028,
+      "scene_fps": 30.051832922192308,
+      "snapshot_hz": 29.85215296922093,
+      "simulation_s": 8.700000000000001,
+      "ui_p95_ms": 1.384,
+      "raster_p95_ms": 2.179,
+      "snapshot_age_p95_ms": 38.053,
+      "transfer_p95_ms": 3.452,
+      "apply_p95_ms": 0.13,
+      "worker_p95_ms": 28.538,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 8.064,
+      "frame_count": 593
+    },
+    {
+      "seconds": 10.0005,
+      "scene_fps": 29.998500074996247,
+      "snapshot_hz": 29.798510074496274,
+      "simulation_s": 18.699,
+      "ui_p95_ms": 1.482,
+      "raster_p95_ms": 2.508,
+      "snapshot_age_p95_ms": 38.703,
+      "transfer_p95_ms": 3.544,
+      "apply_p95_ms": 0.137,
+      "worker_p95_ms": 28.352,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 77.495,
+      "frame_count": 595
+    },
+    {
+      "seconds": 10.032084,
+      "scene_fps": 29.8043756411928,
+      "snapshot_hz": 29.30597471073807,
+      "simulation_s": 28.731,
+      "ui_p95_ms": 1.472,
+      "raster_p95_ms": 2.366,
+      "snapshot_age_p95_ms": 38.646,
+      "transfer_p95_ms": 3.327,
+      "apply_p95_ms": 0.138,
+      "worker_p95_ms": 27.363,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 103.071,
+      "frame_count": 591
+    },
+    {
+      "seconds": 10.000846,
+      "scene_fps": 29.99746221469664,
+      "snapshot_hz": 29.99746221469664,
+      "simulation_s": 38.733000000000004,
+      "ui_p95_ms": 1.391,
+      "raster_p95_ms": 1.993,
+      "snapshot_age_p95_ms": 38.42,
+      "transfer_p95_ms": 2.138,
+      "apply_p95_ms": 0.134,
+      "worker_p95_ms": 26.536,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 10.416,
+      "frame_count": 601
+    },
+    {
+      "seconds": 10.032263,
+      "scene_fps": 30.003200673666548,
+      "snapshot_hz": 30.003200673666548,
+      "simulation_s": 48.765,
+      "ui_p95_ms": 1.413,
+      "raster_p95_ms": 1.964,
+      "snapshot_age_p95_ms": 38.347,
+      "transfer_p95_ms": 1.667,
+      "apply_p95_ms": 0.138,
+      "worker_p95_ms": 26.05,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 0.54,
+      "frame_count": 603
+    },
+    {
+      "seconds": 10.016993,
+      "scene_fps": 30.048937839928612,
+      "snapshot_hz": 29.649616406839858,
+      "simulation_s": 58.800000000000004,
+      "ui_p95_ms": 1.476,
+      "raster_p95_ms": 2.073,
+      "snapshot_age_p95_ms": 38.58,
+      "transfer_p95_ms": 3.741,
+      "apply_p95_ms": 0.136,
+      "worker_p95_ms": 27.221,
+      "native_copy_p95_ms": 0.007,
+      "debt_max_ms": 102.263,
+      "frame_count": 601
+    },
+    {
+      "seconds": 10.000741,
+      "scene_fps": 29.997777164712097,
+      "snapshot_hz": 29.897784574163055,
+      "simulation_s": 68.799,
+      "ui_p95_ms": 1.43,
+      "raster_p95_ms": 2.406,
+      "snapshot_age_p95_ms": 22.115,
+      "transfer_p95_ms": 4.778,
+      "apply_p95_ms": 0.122,
+      "worker_p95_ms": 26.702,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 18.782,
+      "frame_count": 596
+    },
+    {
+      "seconds": 10.000358,
+      "scene_fps": 29.998926038447824,
+      "snapshot_hz": 29.998926038447824,
+      "simulation_s": 78.798,
+      "ui_p95_ms": 1.545,
+      "raster_p95_ms": 2.044,
+      "snapshot_age_p95_ms": 21.73,
+      "transfer_p95_ms": 4.583,
+      "apply_p95_ms": 0.14,
+      "worker_p95_ms": 26.677,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 4.555,
+      "frame_count": 604
+    },
+    {
+      "seconds": 10.001046,
+      "scene_fps": 29.996862328200468,
+      "snapshot_hz": 29.996862328200468,
+      "simulation_s": 88.8,
+      "ui_p95_ms": 1.448,
+      "raster_p95_ms": 2.002,
+      "snapshot_age_p95_ms": 22.271,
+      "transfer_p95_ms": 4.809,
+      "apply_p95_ms": 0.12,
+      "worker_p95_ms": 26.724,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 0.409,
+      "frame_count": 595
+    },
+    {
+      "seconds": 10.031776,
+      "scene_fps": 30.00465720127722,
+      "snapshot_hz": 29.605924215213737,
+      "simulation_s": 98.83200000000001,
+      "ui_p95_ms": 1.525,
+      "raster_p95_ms": 2.122,
+      "snapshot_age_p95_ms": 23.138,
+      "transfer_p95_ms": 5.718,
+      "apply_p95_ms": 0.13,
+      "worker_p95_ms": 29.221,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 87.309,
+      "frame_count": 603
+    },
+    {
+      "seconds": 10.001557,
+      "scene_fps": 29.99532972716148,
+      "snapshot_hz": 29.89534529473761,
+      "simulation_s": 108.831,
+      "ui_p95_ms": 1.447,
+      "raster_p95_ms": 1.991,
+      "snapshot_age_p95_ms": 23.439,
+      "transfer_p95_ms": 5.621,
+      "apply_p95_ms": 0.137,
+      "worker_p95_ms": 26.248,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 19.673,
+      "frame_count": 596
+    },
+    {
+      "seconds": 10.000519,
+      "scene_fps": 29.998443080804105,
+      "snapshot_hz": 29.998443080804105,
+      "simulation_s": 118.833,
+      "ui_p95_ms": 1.542,
+      "raster_p95_ms": 2.306,
+      "snapshot_age_p95_ms": 22.629,
+      "transfer_p95_ms": 5.212,
+      "apply_p95_ms": 0.132,
+      "worker_p95_ms": 27.257,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 4.304,
+      "frame_count": 605
+    },
+    {
+      "seconds": 10.000396,
+      "scene_fps": 29.998812047042936,
+      "snapshot_hz": 29.998812047042936,
+      "simulation_s": 128.832,
+      "ui_p95_ms": 1.497,
+      "raster_p95_ms": 1.95,
+      "snapshot_age_p95_ms": 23.28,
+      "transfer_p95_ms": 5.497,
+      "apply_p95_ms": 0.125,
+      "worker_p95_ms": 26.879,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 0.0,
+      "frame_count": 600
+    },
+    {
+      "seconds": 10.032502,
+      "scene_fps": 30.002485920261968,
+      "snapshot_hz": 29.902809887304286,
+      "simulation_s": 138.864,
+      "ui_p95_ms": 1.456,
+      "raster_p95_ms": 2.027,
+      "snapshot_age_p95_ms": 22.872,
+      "transfer_p95_ms": 5.256,
+      "apply_p95_ms": 0.133,
+      "worker_p95_ms": 26.625,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 14.462,
+      "frame_count": 596
+    },
+    {
+      "seconds": 10.000272,
+      "scene_fps": 29.999184022194594,
+      "snapshot_hz": 29.999184022194594,
+      "simulation_s": 148.866,
+      "ui_p95_ms": 1.475,
+      "raster_p95_ms": 2.034,
+      "snapshot_age_p95_ms": 23.438,
+      "transfer_p95_ms": 5.319,
+      "apply_p95_ms": 0.131,
+      "worker_p95_ms": 27.015,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 0.0,
+      "frame_count": 603
+    },
+    {
+      "seconds": 10.034028,
+      "scene_fps": 29.9979230673863,
+      "snapshot_hz": 29.499618697496164,
+      "simulation_s": 158.898,
+      "ui_p95_ms": 1.531,
+      "raster_p95_ms": 2.372,
+      "snapshot_age_p95_ms": 24.197,
+      "transfer_p95_ms": 6.136,
+      "apply_p95_ms": 0.14,
+      "worker_p95_ms": 28.514,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 81.446,
+      "frame_count": 602
+    },
+    {
+      "seconds": 10.000103,
+      "scene_fps": 29.99969100318267,
+      "snapshot_hz": 29.99969100318267,
+      "simulation_s": 168.9,
+      "ui_p95_ms": 1.509,
+      "raster_p95_ms": 2.306,
+      "snapshot_age_p95_ms": 23.492,
+      "transfer_p95_ms": 5.827,
+      "apply_p95_ms": 0.136,
+      "worker_p95_ms": 26.786,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 1.211,
+      "frame_count": 599
+    },
+    {
+      "seconds": 10.033379,
+      "scene_fps": 29.99986345577098,
+      "snapshot_hz": 29.900196135319916,
+      "simulation_s": 178.93200000000002,
+      "ui_p95_ms": 1.52,
+      "raster_p95_ms": 1.999,
+      "snapshot_age_p95_ms": 23.905,
+      "transfer_p95_ms": 5.994,
+      "apply_p95_ms": 0.13,
+      "worker_p95_ms": 26.413,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 13.127,
+      "frame_count": 596
+    },
+    {
+      "seconds": 10.032734,
+      "scene_fps": 30.001792133629777,
+      "snapshot_hz": 30.001792133629777,
+      "simulation_s": 188.964,
+      "ui_p95_ms": 1.484,
+      "raster_p95_ms": 2.022,
+      "snapshot_age_p95_ms": 24.589,
+      "transfer_p95_ms": 6.394,
+      "apply_p95_ms": 0.128,
+      "worker_p95_ms": 26.58,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 0.0,
+      "frame_count": 607
+    },
+    {
+      "seconds": 10.000563,
+      "scene_fps": 29.99831109508535,
+      "snapshot_hz": 29.99831109508535,
+      "simulation_s": 198.966,
+      "ui_p95_ms": 1.491,
+      "raster_p95_ms": 2.028,
+      "snapshot_age_p95_ms": 24.758,
+      "transfer_p95_ms": 6.449,
+      "apply_p95_ms": 0.127,
+      "worker_p95_ms": 26.978,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 0.0,
+      "frame_count": 597
+    },
+    {
+      "seconds": 10.034105,
+      "scene_fps": 29.997692868472075,
+      "snapshot_hz": 29.898032759274493,
+      "simulation_s": 208.998,
+      "ui_p95_ms": 1.53,
+      "raster_p95_ms": 2.014,
+      "snapshot_age_p95_ms": 25.098,
+      "transfer_p95_ms": 6.759,
+      "apply_p95_ms": 0.141,
+      "worker_p95_ms": 27.41,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 16.716,
+      "frame_count": 606
+    },
+    {
+      "seconds": 10.033789,
+      "scene_fps": 29.998637603401864,
+      "snapshot_hz": 29.998637603401864,
+      "simulation_s": 219.03300000000002,
+      "ui_p95_ms": 1.494,
+      "raster_p95_ms": 2.386,
+      "snapshot_age_p95_ms": 25.254,
+      "transfer_p95_ms": 7.186,
+      "apply_p95_ms": 0.138,
+      "worker_p95_ms": 28.327,
+      "native_copy_p95_ms": 0.007,
+      "debt_max_ms": 0.535,
+      "frame_count": 598
+    },
+    {
+      "seconds": 10.01731,
+      "scene_fps": 29.948159735497853,
+      "snapshot_hz": 29.44902373990622,
+      "simulation_s": 229.032,
+      "ui_p95_ms": 1.413,
+      "raster_p95_ms": 2.11,
+      "snapshot_age_p95_ms": 41.934,
+      "transfer_p95_ms": 5.728,
+      "apply_p95_ms": 0.138,
+      "worker_p95_ms": 27.691,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 49.068,
+      "frame_count": 595
+    },
+    {
+      "seconds": 10.03467,
+      "scene_fps": 29.996003854635976,
+      "snapshot_hz": 29.896349356780043,
+      "simulation_s": 239.064,
+      "ui_p95_ms": 1.348,
+      "raster_p95_ms": 1.987,
+      "snapshot_age_p95_ms": 41.668,
+      "transfer_p95_ms": 1.839,
+      "apply_p95_ms": 0.128,
+      "worker_p95_ms": 27.163,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 0.0,
+      "frame_count": 598
+    },
+    {
+      "seconds": 10.032673,
+      "scene_fps": 30.001974548557495,
+      "snapshot_hz": 29.902300214509133,
+      "simulation_s": 249.09900000000002,
+      "ui_p95_ms": 1.385,
+      "raster_p95_ms": 2.044,
+      "snapshot_age_p95_ms": 41.623,
+      "transfer_p95_ms": 3.777,
+      "apply_p95_ms": 0.138,
+      "worker_p95_ms": 27.686,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 22.184,
+      "frame_count": 601
+    },
+    {
+      "seconds": 10.031227,
+      "scene_fps": 30.006299329085067,
+      "snapshot_hz": 30.006299329085067,
+      "simulation_s": 259.13100000000003,
+      "ui_p95_ms": 1.373,
+      "raster_p95_ms": 1.997,
+      "snapshot_age_p95_ms": 42.133,
+      "transfer_p95_ms": 1.756,
+      "apply_p95_ms": 0.126,
+      "worker_p95_ms": 26.962,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 0.0,
+      "frame_count": 604
+    },
+    {
+      "seconds": 10.002975,
+      "scene_fps": 29.99107765439782,
+      "snapshot_hz": 29.691166877853842,
+      "simulation_s": 269.133,
+      "ui_p95_ms": 1.392,
+      "raster_p95_ms": 2.303,
+      "snapshot_age_p95_ms": 42.087,
+      "transfer_p95_ms": 2.595,
+      "apply_p95_ms": 0.14,
+      "worker_p95_ms": 27.17,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 23.115,
+      "frame_count": 595
+    },
+    {
+      "seconds": 10.031329,
+      "scene_fps": 30.00599422070595,
+      "snapshot_hz": 29.906306532265067,
+      "simulation_s": 279.165,
+      "ui_p95_ms": 1.356,
+      "raster_p95_ms": 1.98,
+      "snapshot_age_p95_ms": 42.354,
+      "transfer_p95_ms": 1.839,
+      "apply_p95_ms": 0.137,
+      "worker_p95_ms": 26.75,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 2.74,
+      "frame_count": 604
+    },
+    {
+      "seconds": 10.027075,
+      "scene_fps": 30.018724303947064,
+      "snapshot_hz": 29.719534360718356,
+      "simulation_s": 289.2,
+      "ui_p95_ms": 1.471,
+      "raster_p95_ms": 2.026,
+      "snapshot_age_p95_ms": 41.186,
+      "transfer_p95_ms": 8.142,
+      "apply_p95_ms": 0.104,
+      "worker_p95_ms": 27.352,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 32.87,
+      "frame_count": 597
+    },
+    {
+      "seconds": 10.006726,
+      "scene_fps": 29.979835562600595,
+      "snapshot_hz": 29.979835562600595,
+      "simulation_s": 299.199,
+      "ui_p95_ms": 1.416,
+      "raster_p95_ms": 2.004,
+      "snapshot_age_p95_ms": 41.904,
+      "transfer_p95_ms": 7.815,
+      "apply_p95_ms": 0.103,
+      "worker_p95_ms": 27.248,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 13.861,
+      "frame_count": 600
+    },
+    {
+      "seconds": 10.026814,
+      "scene_fps": 30.01950569742293,
+      "snapshot_hz": 29.421110235015828,
+      "simulation_s": 309.231,
+      "ui_p95_ms": 1.374,
+      "raster_p95_ms": 2.068,
+      "snapshot_age_p95_ms": 43.969,
+      "transfer_p95_ms": 6.084,
+      "apply_p95_ms": 0.125,
+      "worker_p95_ms": 27.345,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 70.535,
+      "frame_count": 596
+    },
+    {
+      "seconds": 10.032578,
+      "scene_fps": 30.00225864179675,
+      "snapshot_hz": 29.902583363917028,
+      "simulation_s": 319.266,
+      "ui_p95_ms": 1.431,
+      "raster_p95_ms": 2.235,
+      "snapshot_age_p95_ms": 41.701,
+      "transfer_p95_ms": 7.932,
+      "apply_p95_ms": 0.125,
+      "worker_p95_ms": 27.052,
+      "native_copy_p95_ms": 0.006,
+      "debt_max_ms": 0.347,
+      "frame_count": 604
+    }
+  ],
+  "memory_samples": [
+    {
+      "elapsed_s": "0.0004910299976472743",
+      "utc_s": "1796512854.5999753",
+      "resident_mib": "277.48828125",
+      "peak_mib": "284.8203125",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "5.000851556993439",
+      "utc_s": "1796512859.6003356",
+      "resident_mib": "281.234375",
+      "peak_mib": "285.890625",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "10.001342382995063",
+      "utc_s": "1796512864.6008255",
+      "resident_mib": "281.2109375",
+      "peak_mib": "285.890625",
+      "threads": "20"
+    },
+    {
+      "elapsed_s": "15.001654848994804",
+      "utc_s": "1796512869.601138",
+      "resident_mib": "278.9375",
+      "peak_mib": "285.890625",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "20.00198909699975",
+      "utc_s": "1796512874.6014726",
+      "resident_mib": "276.15625",
+      "peak_mib": "285.890625",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "25.002299562998815",
+      "utc_s": "1796512879.6017828",
+      "resident_mib": "284.5546875",
+      "peak_mib": "285.890625",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "30.002606035995996",
+      "utc_s": "1796512884.60209",
+      "resident_mib": "281.546875",
+      "peak_mib": "285.890625",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "35.00293287599925",
+      "utc_s": "1796512889.602416",
+      "resident_mib": "280.71484375",
+      "peak_mib": "285.890625",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "40.00323867399857",
+      "utc_s": "1796512894.602722",
+      "resident_mib": "278.78125",
+      "peak_mib": "285.890625",
+      "threads": "20"
+    },
+    {
+      "elapsed_s": "45.00355612599378",
+      "utc_s": "1796512899.6030395",
+      "resident_mib": "277.0625",
+      "peak_mib": "285.890625",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "50.00389154499862",
+      "utc_s": "1796512904.6033754",
+      "resident_mib": "283.51953125",
+      "peak_mib": "285.890625",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "55.004194494998956",
+      "utc_s": "1796512909.603678",
+      "resident_mib": "281.19921875",
+      "peak_mib": "285.890625",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "60.0045340949946",
+      "utc_s": "1796512914.6040177",
+      "resident_mib": "281.3828125",
+      "peak_mib": "286.0078125",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "65.00487373299984",
+      "utc_s": "1796512919.6043575",
+      "resident_mib": "278.75390625",
+      "peak_mib": "286.0078125",
+      "threads": "20"
+    },
+    {
+      "elapsed_s": "70.0052011480002",
+      "utc_s": "1796512924.6046846",
+      "resident_mib": "282.92578125",
+      "peak_mib": "286.1796875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "75.00555394699768",
+      "utc_s": "1796512929.6050372",
+      "resident_mib": "283.109375",
+      "peak_mib": "286.1796875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "80.00585768999736",
+      "utc_s": "1796512934.6053417",
+      "resident_mib": "277.78515625",
+      "peak_mib": "286.2421875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "85.00619920799363",
+      "utc_s": "1796512939.6056826",
+      "resident_mib": "277.30078125",
+      "peak_mib": "286.2421875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "90.00649095900008",
+      "utc_s": "1796512944.6059744",
+      "resident_mib": "280.921875",
+      "peak_mib": "286.2421875",
+      "threads": "20"
+    },
+    {
+      "elapsed_s": "95.0067997859951",
+      "utc_s": "1796512949.606283",
+      "resident_mib": "278.69921875",
+      "peak_mib": "286.2421875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "100.00707626899384",
+      "utc_s": "1796512954.6065602",
+      "resident_mib": "278.44921875",
+      "peak_mib": "286.2421875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "105.0073823759958",
+      "utc_s": "1796512959.6068656",
+      "resident_mib": "276.13671875",
+      "peak_mib": "286.2421875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "110.0076928579947",
+      "utc_s": "1796512964.6071765",
+      "resident_mib": "282.08984375",
+      "peak_mib": "286.2421875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "115.00795705899509",
+      "utc_s": "1796512969.6074405",
+      "resident_mib": "279.8125",
+      "peak_mib": "286.2421875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "120.00821884999459",
+      "utc_s": "1796512974.6077023",
+      "resident_mib": "277.14453125",
+      "peak_mib": "286.2421875",
+      "threads": "20"
+    },
+    {
+      "elapsed_s": "125.00857449499745",
+      "utc_s": "1796512979.6080582",
+      "resident_mib": "277.5",
+      "peak_mib": "286.2421875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "130.0093860969937",
+      "utc_s": "1796512984.6088696",
+      "resident_mib": "280.56640625",
+      "peak_mib": "286.2421875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "135.00966465399688",
+      "utc_s": "1796512989.6091478",
+      "resident_mib": "280.44140625",
+      "peak_mib": "286.2421875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "140.0099830659965",
+      "utc_s": "1796512994.609468",
+      "resident_mib": "278.0625",
+      "peak_mib": "286.2421875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "145.01027518999763",
+      "utc_s": "1796512999.6097586",
+      "resident_mib": "282.0546875",
+      "peak_mib": "286.38671875",
+      "threads": "20"
+    },
+    {
+      "elapsed_s": "150.0105984099937",
+      "utc_s": "1796513004.6100829",
+      "resident_mib": "281.76953125",
+      "peak_mib": "286.38671875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "155.01092600699485",
+      "utc_s": "1796513009.6104095",
+      "resident_mib": "279.47265625",
+      "peak_mib": "286.38671875",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "160.0112316609957",
+      "utc_s": "1796513014.6107152",
+      "resident_mib": "279.40625",
+      "peak_mib": "286.390625",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "165.0115948429957",
+      "utc_s": "1796513019.6110785",
+      "resident_mib": "277.29296875",
+      "peak_mib": "286.390625",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "170.01186491599947",
+      "utc_s": "1796513024.6113482",
+      "resident_mib": "281.03125",
+      "peak_mib": "286.453125",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "175.01214626999717",
+      "utc_s": "1796513029.6116295",
+      "resident_mib": "279.87890625",
+      "peak_mib": "286.453125",
+      "threads": "20"
+    },
+    {
+      "elapsed_s": "180.0123614749973",
+      "utc_s": "1796513034.6118455",
+      "resident_mib": "277.38671875",
+      "peak_mib": "286.453125",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "185.01259687999845",
+      "utc_s": "1796513039.61208",
+      "resident_mib": "275.26953125",
+      "peak_mib": "286.453125",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "190.0128856339943",
+      "utc_s": "1796513044.6123688",
+      "resident_mib": "281.046875",
+      "peak_mib": "286.453125",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "195.01315677199455",
+      "utc_s": "1796513049.61264",
+      "resident_mib": "278.953125",
+      "peak_mib": "286.4765625",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "200.01347247999365",
+      "utc_s": "1796513054.612956",
+      "resident_mib": "278.75",
+      "peak_mib": "286.48828125",
+      "threads": "20"
+    },
+    {
+      "elapsed_s": "205.0137720959974",
+      "utc_s": "1796513059.6132555",
+      "resident_mib": "282.85546875",
+      "peak_mib": "286.86328125",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "210.0140644399944",
+      "utc_s": "1796513064.6135478",
+      "resident_mib": "280.3515625",
+      "peak_mib": "286.86328125",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "215.01432800099428",
+      "utc_s": "1796513069.6138113",
+      "resident_mib": "279.10546875",
+      "peak_mib": "286.86328125",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "220.0146235639986",
+      "utc_s": "1796513074.614107",
+      "resident_mib": "276.796875",
+      "peak_mib": "286.86328125",
+      "threads": "19"
+    },
+    {
+      "elapsed_s": "225.0149324899976",
+      "utc_s": "1796513079.614416",
+      "resident_mib": "282.3984375",
+      "peak_mib": "286.86328125",
+      "threads": "20"
+    },
+    {
+      "elapsed_s": "230.01522309199936",
+      "utc_s": "1796513084.614707",
+      "resident_mib": "279.20703125",
+      "peak_mib": "286.86328125",
+      "threads": "19"
+    }
+  ],
+  "limits": [
+    "Packet debt is observed sampled state, not an exhaustive new strict assessment.",
+    "Earlier native strict jitter and compression failures remain open.",
+    "Flutter raster timing covers rendering; no isolated GPU upload/DMA timing.",
+    "Transfer excludes request waiting and transferable-buffer construction.",
+    "No audio latency, mobile, or web performance measurement."
+  ],
+  "post_measurement_changes": {
+    "description": "Final debug validation follows visibility handoff hardening and BLoC/platform-loading boundary cleanup. Native solver, integer-step loop and retained instance update unchanged.",
+    "source_hashes": {
+      "lib/app/view/app.dart": {
+        "measured": "e9ff10adadf825dbd2039ad7ce1ed833b1eb2ea6b16007075b2ad36e22e4e123",
+        "final": "fa72749de87fc2a84d7eefb78ff47372d03e3609cb5ab21674c6e4b0ffa7955b"
+      },
+      "lib/simulation/experiment_cubit.dart": {
+        "measured": "1a6b659ff8403fe7838587c461f806678f2d3a698f2a5562b0373bc986c50b0e",
+        "final": "cdc8d493021ed4e9cc7188be31997dfa6261e564e441fa33a179fd20be1e83ad"
+      },
+      "packages/wade_fluid/lib/src/worker.dart": {
+        "measured": "5a76e71810394fdd6ee863da9176978f5dec43dd0f83a6154d6c9a3f998a7c6b",
+        "final": "5c2d8983bbef6147aaf96794327a2156eee4d872b3bcc6412f80a6a2790882f1"
+      },
+      "packages/wade_fluid/lib/src/worker_stub.dart": {
+        "measured": "b257997674fbec4f67a68b4005025179df5863662864c10564770a97597e7b6b",
+        "final": "ddc7d4acba3dbbe68ee0fedf283b6b3f66f3cc4d025d1d36d31792aa7f7ebfad"
+      }
+    }
+  },
+  "final_verification": {
+    "flutter_analyze": "passed",
+    "flutter_test": {
+      "passed": true,
+      "tests": 1
+    },
+    "bloc_lint": {
+      "passed": true,
+      "files": 21,
+      "paths": [
+        "lib",
+        "test",
+        "packages/wade_fluid/lib"
+      ],
+      "root_invocation_limit": "The root traversal encountered a missing .agents path under the tool environment."
+    },
+    "worker": {
+      "passed": true,
+      "cycles": 3,
+      "checks": [
+        "bounded demand (1000 requests \u2192 1 response)",
+        "pause freezes steps",
+        "resume excludes pause debt",
+        "reset starts common settling",
+        "owned packets remain unchanged",
+        "935 finite unique particle IDs"
+      ]
+    },
+    "c_abi": {
+      "passed": true,
+      "create_destroy_cycles": 12,
+      "final_energy_j": 0.012731651509570868,
+      "probe_energy_tolerance_j": 1e-06
+    },
+    "lifecycle": {
+      "passed": true,
+      "method": "VM service dispatched inactive \u2192 hidden \u2192 inactive \u2192 resumed in one UI turn while running; state sampled after control acknowledgements.",
+      "fields": [
+        "running",
+        "busy",
+        "backgroundPaused",
+        "hidden",
+        "simulation_s",
+        "error"
+      ],
+      "final_state": "[true, false, false, false, 53.031, null]"
+    },
+    "hot_reload": "passed",
+    "hot_restart": "passed",
+    "runtime_errors": 0
+  }
+}
