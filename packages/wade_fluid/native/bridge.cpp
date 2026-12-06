@@ -7,7 +7,21 @@ INIT_LOGGING
 INIT_TIMING
 INIT_COUNTING
 
-namespace { std::atomic<bool> occupied{false}; }
+namespace {
+std::atomic<bool> occupied{false};
+
+// Keep fast barriers inside a solver batch, then release the calling thread's
+// OpenMP resources before returning to Dart's event loop. Isolates can migrate
+// between OS threads; otherwise old teams can keep spinning while Dart sleeps.
+struct IdleThreads {
+    ~IdleThreads() {
+#ifdef _OPENMP
+        if (omp_pause_resource(omp_pause_soft, omp_get_initial_device()) != 0)
+            std::cerr << "Wade: could not release idle OpenMP resources\n";
+#endif
+    }
+};
+}
 
 struct WadeWorld {
     World physics;
@@ -19,6 +33,7 @@ struct WadeWorld {
 uint32_t wade_abi_version(void) { return 2; }
 
 WadeWorld* wade_create(double nu, double amplitude, double frequency) {
+    IdleThreads idle;
     bool expected = false;
     if (!occupied.compare_exchange_strong(expected, true)) return nullptr;
     try {
@@ -50,6 +65,7 @@ WadeWorld* wade_create(double nu, double amplitude, double frequency) {
 }
 
 static int32_t advance(WadeWorld* world, uint32_t steps, const double* acceleration) {
+    IdleThreads idle;
     if (!world || steps < 1 || steps > 12) return -1;
     // Validate the entire block before advancing any physical state.
     if (acceleration) for (uint32_t i = 0; i < steps; ++i)
@@ -111,6 +127,7 @@ int32_t wade_snapshot(WadeWorld* world, WadeSnapshot* info,
 
 void wade_destroy(void* world) {
     if (!world) return;
+    IdleThreads idle;
     delete static_cast<WadeWorld*>(world);
     occupied = false;
 }
