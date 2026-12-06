@@ -9,6 +9,7 @@ import 'package:ffi/ffi.dart';
 import 'package:wade_fluid/src/bindings.dart';
 import 'package:wade_fluid/src/drive.dart';
 import 'package:wade_fluid/src/model.dart';
+import 'package:wade_fluid/src/native_audio.dart';
 
 /// Owns one isolate, one native world, and at most one snapshot request.
 class FluidWorker {
@@ -84,6 +85,9 @@ class FluidWorker {
           missingDriveSteps: message[14] as int,
           driveTimeMicros: message[15] as int,
           driveClockResyncs: message[16] as int,
+          driveCallbackMicros: message[17] as int,
+          driveSourceFrame: message[18] as int,
+          driveEpoch: message[19] as int,
         ),
       );
     } else if (!_closed) {
@@ -204,7 +208,13 @@ void _entry(List<Object> arguments) {
   final binding = Bindings(arguments[0] as String);
   final engine = _Engine(binding);
   final drive = DriveBuffer();
+  NativeAudio? nativeAudio;
   var audio = false;
+  var useNativeAudio = false;
+  var nativeMissing = 0;
+  var driveCallbackMicros = 0;
+  var driveSourceFrame = 0;
+  var driveEpoch = 0;
   var generation = 0;
   var driveAcceleration = 0.0;
   var driveTimeMicros = 0;
@@ -242,7 +252,21 @@ void _entry(List<Object> arguments) {
         // Integer substeps, alternating 11/11/11/11/11/11/11/11/12.
         final target = (frame * 100) ~/ 9;
         final previous = ((frame - 1) * 100) ~/ 9;
-        if (audio) {
+        if (useNativeAudio) {
+          final missing = nativeAudio!.sample(
+            baseline + previous * 3000 - 80000,
+            target - previous,
+            engine.drive,
+            engine.driveMetadata,
+          );
+          if (missing < 0) throw StateError('Native audio sampling failed');
+          nativeMissing += missing;
+          driveAcceleration = engine.drive[target - previous - 1];
+          driveTimeMicros = engine.driveMetadata[0];
+          driveCallbackMicros = engine.driveMetadata[1];
+          driveSourceFrame = engine.driveMetadata[2];
+          driveEpoch = engine.driveMetadata[3];
+        } else if (audio) {
           for (var i = 0; i < target - previous; ++i) {
             // Fixed 80 ms lookbehind absorbs block delivery and one worker
             // quantum. A miss is neutral forcing, never stale sample hold.
@@ -276,7 +300,7 @@ void _entry(List<Object> arguments) {
     final id = message[1];
     try {
       if (command == 'drive') {
-        if (id == generation && audio && running) {
+        if (id == generation && audio && !useNativeAudio && running) {
           drive.add(
             DriveBlock(
               epoch: message[2] as int,
@@ -308,17 +332,30 @@ void _entry(List<Object> arguments) {
           sampleMicros,
           Timeline.now,
           driveAcceleration,
-          drive.missingSteps,
+          if (useNativeAudio) nativeMissing else drive.missingSteps,
           driveTimeMicros,
           driveClockResyncs,
+          driveCallbackMicros,
+          driveSourceFrame,
+          driveEpoch,
         ]);
         return;
       }
       timer?.cancel();
       if (command == 'reset') {
         final settings = (message[2] as List).cast<double>();
-        audio = settings[3] == 1;
+        audio = settings[3] != 0;
+        useNativeAudio = settings[3] == 2;
+        if (useNativeAudio) {
+          nativeAudio ??= NativeAudio(
+            File(arguments[0] as String).parent.uri
+                .resolve('libwade_audio.so')
+                .toFilePath(),
+          );
+        }
         ++generation;
+        nativeMissing = 0;
+        driveCallbackMicros = driveSourceFrame = driveEpoch = 0;
         driveClockResyncs = 0;
         drive.clear();
         driveAcceleration = 0;
@@ -335,10 +372,12 @@ void _entry(List<Object> arguments) {
         drive.clear();
         driveAcceleration = 0;
         driveTimeMicros = 0;
+        driveCallbackMicros = driveSourceFrame = driveEpoch = 0;
       } else if (command == 'close') {
         alive = false;
         running = false;
         engine.dispose();
+        nativeAudio?.dispose();
         output.send(['ack', id]);
         port.close();
         return;
@@ -361,6 +400,7 @@ final class _Engine implements Finalizable {
       ..attach(this, info.cast(), detach: _infoToken)
       ..attach(this, buffer.cast(), detach: _bufferToken)
       ..attach(this, drive.cast(), detach: _driveToken);
+    _memoryFinalizer.attach(this, driveMetadata.cast(), detach: _metadataToken);
   }
 
   final Bindings binding;
@@ -369,7 +409,9 @@ final class _Engine implements Finalizable {
   final _infoToken = Object();
   final _bufferToken = Object();
   final _driveToken = Object();
+  final _metadataToken = Object();
   final Pointer<Double> drive = calloc<Double>(12);
+  final Pointer<Int64> driveMetadata = calloc<Int64>(4);
   Pointer<Void> handle = nullptr;
   final Pointer<NativeSnapshot> info = calloc<NativeSnapshot>();
   final Pointer<Uint8> buffer = calloc<Uint8>(
@@ -416,10 +458,12 @@ final class _Engine implements Finalizable {
     _memoryFinalizer
       ..detach(_infoToken)
       ..detach(_bufferToken)
-      ..detach(_driveToken);
+      ..detach(_driveToken)
+      ..detach(_metadataToken);
     calloc
       ..free(info)
       ..free(buffer)
-      ..free(drive);
+      ..free(drive)
+      ..free(driveMetadata);
   }
 }

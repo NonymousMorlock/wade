@@ -1,6 +1,24 @@
 import 'dart:typed_data';
 
-enum FluidDrive { synthetic, audio }
+enum FluidDrive { synthetic, audio, nativeAudio }
+
+/// Native hook counters; frame counts begin at the adapter, not at the device.
+abstract interface class AudioDiagnostics {
+  int get epoch;
+  int get frames;
+  int get callbacks;
+  int get resyncs;
+  int get invalid;
+  int get clipped;
+  int get overwritten;
+  int get lastCallbackMicros;
+  int get originMicros;
+  double get level;
+  double get peak;
+  double get maxProcessingMs;
+  double get clockErrorMs;
+  int get source;
+}
 
 /// Settings in SI units. Changes restart the common settling stage.
 class FluidSettings {
@@ -43,6 +61,9 @@ class FluidSnapshot {
     this.driveTimeMicros = 0,
     this.driveClockResyncs = 0,
     this.missingDriveSteps = 0,
+    this.driveCallbackMicros = 0,
+    this.driveSourceFrame = 0,
+    this.driveEpoch = 0,
   });
 
   static const count = 935;
@@ -51,6 +72,11 @@ class FluidSnapshot {
 
   /// Estimated source-bin midpoint (arrival-anchored, no hardware timestamp).
   final int driveTimeMicros;
+
+  /// Native hook delivery (not hardware time), and its counted source frame.
+  final int driveCallbackMicros;
+  final int driveSourceFrame;
+  final int driveEpoch;
   final int driveClockResyncs;
   final double driveAcceleration;
   final int missingDriveSteps;
