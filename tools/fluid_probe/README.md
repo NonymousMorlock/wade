@@ -4,6 +4,8 @@ This Linux experiment drives an actual three-dimensional SPlisHSPlasH particle
 fluid before introducing Flutter, audio, or a reconstructed surface.
 The first completed comparison is recorded in [RESULTS.md](RESULTS.md).
 Runtime measurements and the supported profile are in [RUNTIME_RESULTS.md](RUNTIME_RESULTS.md).
+The Linux Flutter prototype is documented in [INTEGRATION_RESULTS.md](INTEGRATION_RESULTS.md)
+and [the native package](../../packages/wade_fluid/README.md).
 
 ## Build and run
 

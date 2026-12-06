@@ -2,8 +2,9 @@
 
 Recorded 5 December 2026 on the same Intel Core i5-8300H Linux machine as the
 [physical reference](RESULTS.md). This investigation measures a native Linux
-prototype; Flutter transfer, rendering, microphone input, and playback are later
-milestones.
+prototype. Flutter transfer and rendering are now measured separately in
+[INTEGRATION_RESULTS.md](INTEGRATION_RESULTS.md); microphone input and playback
+remain later milestones.
 
 **The requested five-minute capacity target is met.** The selected 935-particle
 profile sustained 1.907× compute capacity, with 22.59 ms p95 frame work and at

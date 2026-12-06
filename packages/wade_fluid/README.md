@@ -1,0 +1,94 @@
+# Native fluid worker prototype
+
+This local Dart package connects the pinned SPlisHSPlasH solver to the Linux app.
+The solver setup, physical diagnostics, and forcing live in `native/world.h`,
+shared with the headless probe. It uses the measured `runtime_profile.json`,
+including common settling, fixed 3 ms steps, float SIMD, and four OpenMP threads.
+
+Build from the repository root:
+
+```sh
+flutter pub get
+python3 tools/fluid_probe/build.py --precision float --bridge
+flutter run -d linux --enable-flutter-gpu -t lib/main_development.dart
+```
+
+The first native build fetches pinned dependencies. It requires the Git,
+Python, CMake, Make, C++17 and OpenMP tools described in the
+[probe instructions](../../tools/fluid_probe/README.md).
+The bridge is a Release shared library with position-independent static
+solver dependencies. It retains upstream host-specific AVX2/FMA optimization;
+this build is for the measured development machine, not a distributable binary.
+Linux CMake bundles it as `lib/libwade_fluid.so` and rejects stale/unrecorded
+builds using the source and library hashes in its build manifest. Rebuild the
+native library after changing native sources or the runtime profile. Native
+changes require a full app relaunch. Dart hot reload/restart remains supported.
+All downloaded sources and binaries stay under ignored `.local/fluid_probe`.
+Dependency licenses remain inventoried in
+[DEPENDENCIES.md](../../tools/fluid_probe/DEPENDENCIES.md).
+
+## Ownership and timing
+
+`FluidWorker` owns a Dart isolate. That isolate alone calls the synchronous C
+ABI: create, advance, copy snapshot, destroy. One world can exist per process
+because the upstream solver uses singletons. C++ exceptions become failure
+codes at the ABI boundary; detailed failures go to stderr. Dart surfaces worker
+errors in application state. No native solver pointer reaches Flutter.
+
+ABI 1 uses the recorded 935-particle layout, 1.5 s common settling and 3 ms fixed
+step. The worker advances 100 substeps every nine 30 Hz deadlines, using integer
+step counts and a monotonic process clock. OpenMP team settings are applied on
+each entry because Dart isolates can move between OS threads. Rendering never
+drives solver time. Pause freezes the world; resume rebases deadlines without
+simulating the paused interval. Reset destroys/recreates the world and reruns
+common settling, including the viscosity warm-start reset and reproducible kick.
+The initial prototype uses synthetic drive only.
+
+The worker retains one reusable 48-byte metadata allocation and one 18,700-byte
+particle buffer. Each mixed particle record is float32 x/y/z/speed plus uint32
+stable ID in native byte order. A pull request copies this into
+`TransferableTypedData`; materialization gives Flutter owned bytes. At most one
+snapshot request and one control command are in flight. A slow renderer gets the
+latest copied state when it asks; there is no growing snapshot queue. The app
+retains one latest packet and updates 935 persistent instance matrices by ID.
+Old experiment packets are rejected by generation. BLoC emits control/lifecycle
+state only, not particles. Measurement histories are capped and cleared in ten
+second windows. Native allocations have finalizer fallbacks, and normal shutdown
+explicitly destroys the world and frees buffers on the worker.
+
+The scene uses one low-resolution icosphere batch, a container frame and a base.
+It displays physical snapshots directly, without fabricated wave motion or
+surface reconstruction. HUD snapshot age is measured from native copy completion;
+it naturally grows while paused. Worker debt is lateness relative to its
+monotonic frame deadline. These measurements do not establish audio latency.
+
+## Verify and measure
+
+```sh
+python3 tools/fluid_probe/test_bridge.py
+# Add --physics PATH_TO_COMPLETED_SUITE to compare final energy with the probe.
+dart run tools/fluid_probe/check_worker.dart
+flutter analyze
+flutter test
+
+# Profile the complete UI, native solver and snapshot path:
+flutter run --profile -d linux --enable-flutter-gpu -t lib/main_development.dart \
+  --dart-define=WADE_MEASURE=true --dart-define=FLUTTER_SCENE_PROFILE=true
+```
+
+The `WADE_METRICS` JSON lines report ten-second windows: SceneView ticks,
+distinct snapshots, Flutter UI/raster p95, worker/copy/apply time, transfer time,
+snapshot age and maximum observed worker debt. Transfer ends at Dart packet
+materialization; instance application ends before the Scene render pass.
+Flutter raster timing and the engine's ScenePass logs cover later rendering
+work. The installed engine does not emit encoder/instance-pack samples for this
+fully opaque scene; those counters finish in its translucent pass. The report
+therefore makes no separate GPU upload or DMA timing claim. Debug timings are not
+used for performance conclusions. See
+[INTEGRATION_RESULTS.md](../../tools/fluid_probe/INTEGRATION_RESULTS.md).
+
+Linux is the tested integration target. Other native platforms show an unsupported
+message; web selects a non-FFI stub. Mobile/web solver backends, continuous PCM,
+audio clock alignment, surface reconstruction and calibrated material properties
+remain later milestones. The earlier strict runtime jitter/compression failures
+remain open; they are not erased by passing the probe or displaying particles.

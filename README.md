@@ -32,27 +32,35 @@ $ flutter run --flavor production --target lib/main_production.dart
 ```
 
 The Flutter scaffold includes iOS, Android, Web, macOS, Linux, and Windows.
-Native fluid simulation is currently being investigated on Linux.
+The native fluid prototype currently runs on Linux.
 
-### Linux rendering baseline
+### Linux fluid prototype
 
-The app currently displays the Flutter Scene rendering baseline. To run it on
-Linux:
+Build the pinned Release solver, then launch Flutter:
 
 ```sh
+flutter pub get
+python3 tools/fluid_probe/build.py --precision float --bridge
 flutter run -d linux --enable-flutter-gpu --target lib/main_development.dart
 ```
 
-The app displays a slowly rotating cube after scene resources load. Fluid
-simulation support is still under development.
+The app shows 935 simulated particles in a retained, instanced Flutter Scene.
+A background isolate owns the C++ world and its fixed 3 ms clock. Controls offer
+pause/resume, reset, viscosity, and synthetic shaker frequency/acceleration.
+Changes restart the common settling stage. The diagnostics show snapshot age,
+worker debt, and density compression.
+
+See the [native package](packages/wade_fluid/README.md) for the ABI, ownership,
+build requirements, verification commands, and current platform limits.
+Integration measurements and saved captures are described in
+[INTEGRATION_RESULTS.md](tools/fluid_probe/INTEGRATION_RESULTS.md).
 
 ### Standalone fluid experiment
 
 The [fluid probe](tools/fluid_probe/README.md) builds a pinned SPlisHSPlasH solver
 and runs a three-dimensional tank with controlled vibration and physical
 viscosity. It includes quiet controls, decay comparisons, numerical refinements,
-and particle/measurement exports. See its build and run instructions before
-connecting the solver to the Flutter application.
+and particle/measurement exports. The probe and Flutter bridge share the same native world implementation.
 The [experiment results](tools/fluid_probe/RESULTS.md) record the validated
 response and numerical limits. The [runtime investigation](tools/fluid_probe/RUNTIME_RESULTS.md)
 records a five-minute capacity result with more than 20% headroom, alongside
