@@ -2,10 +2,11 @@
 """Summarize logged profile windows bracketed by live audio reports."""
 import argparse
 import json
+import math
 from pathlib import Path
 
 
-def summarize(root):
+def summarize(root, minimum_seconds=0):
     lines = (root/'profile-final.log').read_text().splitlines()
     audio, metrics = [], []
     source = None
@@ -30,31 +31,61 @@ def summarize(root):
         # also excludes EOF windows after the final active input report.
         epochs = []
         for sample in samples:
-            if not epochs or sample['frames'] < epochs[-1][-1]['frames'] or (
+            if not epochs or sample.get('epoch') != epochs[-1][-1].get('epoch') or sample['frames'] < epochs[-1][-1]['frames'] or (
                     sample['micros']-epochs[-1][-1]['micros'] > 3000000):
                 epochs.append([])
             epochs[-1].append(sample)
         windows = []
+        epoch_seconds = []
         for epoch in epochs:
             first, last = epoch[0]['line'], epoch[-1]['line']
             candidates = [r for r in metrics if first < r['line'] < last and
                 r['source'] == kind]
             # Skip the first metric end after source delivery begins. Later
             # windows start after that end and are completely inside the epoch.
-            windows.extend(r for r in candidates[1:] if r['simulation_s'] > 8)
+            duration = 0
+            for previous, row in zip(candidates, candidates[1:]):
+                if row['simulation_s'] > 8:
+                    window = dict(row)
+                    window['missing_drive_delta'] = max(0,
+                        row['missing_drive_steps'] - previous['missing_drive_steps'])
+                    windows.append(window)
+                    duration += row['seconds']
+            epoch_seconds.append(duration)
         if not windows:
             raise ValueError(f'No bracketed steady {kind} metric windows')
         seconds = sum(r['seconds'] for r in windows)
-        results[kind] = {'observed_seconds': seconds, 'windows': windows,
+        longest = max(epoch_seconds)
+        if longest < minimum_seconds:
+            raise ValueError(f'{kind}: longest uninterrupted steady population is {longest:.3f}s; need {minimum_seconds}s')
+        for row in windows:
+            for field in ['seconds', 'scene_fps', 'worker_p95_ms', 'raster_p95_ms',
+                          'input_bin_age_estimate_p95_ms']:
+                if row.get(field) is None or not math.isfinite(row[field]):
+                    raise ValueError(f'Empty/non-finite {kind} timing: {field}')
+        results[kind] = {'observed_seconds': seconds, 'longest_steady_epoch_seconds': longest,
+            'windows': windows,
             'weighted_scene_fps': sum(r['seconds']*r['scene_fps'] for r in windows)/seconds,
             'input_reports': samples,
-            'max_processing_p95_ms': max(r['processing_p95_ms'] for r in samples),
             'max_reported_resyncs': max(r['resyncs'] for r in samples),
-            'max_reported_dropped_steps': max(r['dropped_drive_steps'] for r in samples),
-            'max_clipped_samples': max(r['clipped_samples'] for r in samples)}
-    summary = {'method': __doc__, 'sources': results,
-        'limitations': ['Short prototype runs, not a five-minute audio soak',
+            'max_clipped_samples': max(r['clipped_samples'] for r in samples),
+            'steady_missing_drive_steps': sum(r['missing_drive_delta'] for r in windows),
+            'max_worker_clock_resyncs': max(r['drive_clock_resyncs'] for r in windows)}
+        if all(r.get('transport') == 'native' for r in samples):
+            results[kind].update(
+                transport='native',
+                max_native_processing_ms=max(r['native_processing_max_ms'] for r in samples),
+                max_invalid_packets=max(r['invalid_packets'] for r in samples),
+                max_history_evictions=max(r['history_evictions'] for r in samples))
+        else:
+            results[kind].update(
+                max_processing_p95_ms=max(r['processing_p95_ms'] for r in samples),
+                max_reported_dropped_steps=max(r['dropped_drive_steps'] for r in samples))
+    summary = {'method': __doc__, 'sources': results, 'minimum_steady_seconds': minimum_seconds,
+        'limitations': [
             'Input-bin age is arrival-anchored and excludes DSP/device/fluid response',
+            'Native delivery time/frame sequence starts at the plugin hook, not ADC/DAC',
+            'History evictions count old bins, not dropped device frames',
             'Logs include controls and startup; all raw windows are preserved'],
         'all_metrics': metrics}
     (root/'profile-summary.json').write_text(json.dumps(summary, indent=2)+'\n')
@@ -65,4 +96,6 @@ def summarize(root):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('output', type=Path)
-    summarize(p.parse_args().output)
+    p.add_argument('--minimum-seconds', type=float, default=0)
+    a = p.parse_args()
+    summarize(a.output, a.minimum_seconds)
