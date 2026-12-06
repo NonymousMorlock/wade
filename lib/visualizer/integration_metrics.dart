@@ -35,6 +35,8 @@ class IntegrationMetrics {
     }
   }
 
+  final _inputAge = <double>[];
+
   void tick(FluidSnapshot? snapshot, double applyMs) {
     final now = Timeline.now;
     ++_ticks;
@@ -47,6 +49,9 @@ class IntegrationMetrics {
         _work.add(snapshot.workMs);
         _copy.add(snapshot.copyMs);
         _debt.add(snapshot.debtMs);
+        if (snapshot.driveTimeMicros != 0) {
+          _inputAge.add((now - snapshot.driveTimeMicros) / 1000);
+        }
       }
     }
     final seconds = (now - _start) / 1e6;
@@ -59,7 +64,10 @@ class IntegrationMetrics {
           'snapshot age ${_age.last.toStringAsFixed(0)} ms\n'
           'Worker ${snapshot.workMs.toStringAsFixed(1)} ms / 33.3 ms  ·  '
           'debt ${snapshot.debtMs.toStringAsFixed(1)} ms  ·  '
-          'compression ${(snapshot.compression * 100).toStringAsFixed(3)}%';
+          'compression ${(snapshot.compression * 100).toStringAsFixed(3)}%\n'
+          'Audio acceleration ${snapshot.driveAcceleration.toStringAsFixed(2)} m/s² · '
+          '${snapshot.missingDriveSteps} missing drive steps · '
+          '${snapshot.driveClockResyncs} worker clock resyncs';
     }
     if (seconds >= 10) {
       if (const bool.fromEnvironment('WADE_MEASURE')) {
@@ -68,6 +76,10 @@ class IntegrationMetrics {
           'scene_fps': _ticks / seconds,
           'snapshot_hz': _snapshots / seconds,
           'simulation_s': snapshot?.time,
+          'drive_acceleration_m_s2': snapshot?.driveAcceleration,
+          'missing_drive_steps': snapshot?.missingDriveSteps,
+          'drive_clock_resyncs': snapshot?.driveClockResyncs,
+          'input_bin_age_estimate_p95_ms': _percentile(_inputAge, .95),
           'ui_p95_ms': _percentile(_ui, .95),
           'raster_p95_ms': _percentile(_raster, .95),
           'snapshot_age_p95_ms': _percentile(_age, .95),
@@ -89,6 +101,7 @@ class IntegrationMetrics {
         _work,
         _copy,
         _debt,
+        _inputAge,
       ]) {
         list.clear();
       }

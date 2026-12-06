@@ -49,6 +49,10 @@ class ExperimentCubit extends Cubit<ExperimentState> {
     }
   }
 
+  void pushDrive(DriveBlock block, void Function() onRejected) {
+    if (!_ready || !_worker.pushDrive(block)) onRejected();
+  }
+
   void requestSnapshot() {
     if (_ready && !state.busy && state.error == null) _worker.requestSnapshot();
   }
