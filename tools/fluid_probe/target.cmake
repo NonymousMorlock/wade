@@ -14,3 +14,15 @@ set_target_properties(wade_fluid_probe PROPERTIES
 set_target_properties(wade_adhesion_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
   RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin")
+
+if(WADE_FLUTTER_BRIDGE)
+  set(WADE_NATIVE "${CMAKE_CURRENT_LIST_DIR}/../../packages/wade_fluid/native")
+  file(READ "${CMAKE_CURRENT_LIST_DIR}/runtime_profile.json" WADE_RUNTIME_CONFIG)
+  configure_file("${WADE_NATIVE}/runtime_config.h.in" "${CMAKE_BINARY_DIR}/runtime_config.h" @ONLY)
+  add_library(wade_fluid SHARED "${WADE_NATIVE}/bridge.cpp")
+  target_include_directories(wade_fluid PRIVATE "${CMAKE_BINARY_DIR}")
+  target_link_libraries(wade_fluid PRIVATE SPlisHSPlasH)
+  # Hide the solver's C++ symbols from the Flutter process. Keep only the C ABI.
+  target_link_options(wade_fluid PRIVATE "-Wl,--version-script=${WADE_NATIVE}/exports.map")
+  set_property(TARGET wade_fluid APPEND PROPERTY LINK_DEPENDS "${WADE_NATIVE}/exports.map")
+endif()

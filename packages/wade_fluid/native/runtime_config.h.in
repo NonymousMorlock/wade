@@ -1,0 +1,2 @@
+#pragma once
+constexpr const char* wadeRuntimeConfig = R"config(@WADE_RUNTIME_CONFIG@)config";

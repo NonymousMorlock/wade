@@ -1,0 +1,1 @@
+{ global: wade_*; local: *; };

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch the pinned solver and build only the standalone experiment (Linux)."""
+"""Build the pinned Linux solver probe and optional Flutter C ABI."""
 import argparse
 import hashlib
 import json
@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 
 
-def build(root: Path, jobs: int, precision="double", scalar=False, build_dir=None) -> Path:
+def build(root: Path, jobs: int, precision="double", scalar=False, build_dir=None, bridge=False) -> Path:
     lock = json.loads((HERE / "solver.lock.json").read_text())
     root = root.resolve()
     root.mkdir(parents=True, exist_ok=True)
@@ -33,7 +33,7 @@ def build(root: Path, jobs: int, precision="double", scalar=False, build_dir=Non
         actual_diff = subprocess.check_output(["git", "-C", str(source), "diff", "HEAD", "--"], text=True)
     if actual_diff != expected:
         raise RuntimeError("Solver checkout differs from the pinned revision plus the recorded adhesion patch")
-    variant = "double" if precision == "double" else "float-scalar" if scalar else "float-avx"
+    variant = "flutter" if bridge else "double" if precision == "double" else "float-scalar" if scalar else "float-avx"
     dest = build_dir.resolve() if build_dir else root / variant
     commands = [
         ["cmake", "-S", str(source), "-B", str(dest), "-G", "Unix Makefiles",
@@ -44,6 +44,11 @@ def build(root: Path, jobs: int, precision="double", scalar=False, build_dir=Non
          f"-DCMAKE_PROJECT_INCLUDE={HERE / 'attach.cmake'}"],
         ["cmake", "--build", str(dest), "--target", "wade_fluid_probe", "wade_adhesion_test", "-j", str(jobs)],
     ]
+    if bridge:
+        # CXX_FLAGS propagates to the pinned ExternalProject dependencies too.
+        commands[0] += ["-DWADE_FLUTTER_BRIDGE=ON", "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                        "-DCMAKE_CXX_FLAGS=-fPIC", "-DCMAKE_C_FLAGS=-fPIC"]
+        commands[1][commands[1].index("-j"):commands[1].index("-j")] = ["wade_fluid"]
     for name, command in zip(("configure", "build"), commands):
         log = root / f"{name}-{variant}.log"
         print(f"{name}: {log}", flush=True)
@@ -54,12 +59,22 @@ def build(root: Path, jobs: int, precision="double", scalar=False, build_dir=Non
             result.check_returncode()
     subprocess.run([str(dest / "bin/wade_adhesion_test")], check=True)
     binary = dest / "bin/wade_fluid_probe"
-    (dest / "build-manifest.json").write_text(json.dumps({
+    manifest = {
         "solver_revision": actual, "variant": variant,
         "patch_sha256": hashlib.sha256(patch.read_bytes()).hexdigest(),
         "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
         "probe_source_sha256": hashlib.sha256((HERE / "probe.cpp").read_bytes()).hexdigest(),
-        "commands": commands}, indent=2)+"\n")
+        "world_source_sha256": hashlib.sha256((REPO / "packages/wade_fluid/native/world.h").read_bytes()).hexdigest(),
+        "commands": commands}
+    if bridge:
+        files = list((REPO / "packages/wade_fluid/native").glob("*")) + [
+            HERE / "runtime_profile.json", HERE / "target.cmake", HERE / "attach.cmake",
+            HERE / "solver.lock.json", patch]
+        manifest["bridge"] = {
+            "library_sha256": hashlib.sha256((dest / "lib/libwade_fluid.so").read_bytes()).hexdigest(),
+            "source_sha256": {str(path.relative_to(REPO)): hashlib.sha256(path.read_bytes()).hexdigest()
+                              for path in sorted(files) if path.is_file()}}
+    (dest / "build-manifest.json").write_text(json.dumps(manifest, indent=2)+"\n")
     return binary
 
 
@@ -70,9 +85,12 @@ if __name__ == "__main__":
     parser.add_argument("--precision", choices=("double", "float"), default="double")
     parser.add_argument("--scalar", action="store_true", help="Disable SIMD for single precision")
     parser.add_argument("--build-dir", type=Path, help="Reuse an existing CMake build directory")
+    parser.add_argument("--bridge", action="store_true", help="Build the Linux float SIMD C ABI too")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     if args.scalar and args.precision != "float":
         parser.error("--scalar requires --precision float")
-    print(build(args.root, args.jobs, args.precision, args.scalar, args.build_dir))
+    if args.bridge and (args.precision != "float" or args.scalar):
+        parser.error("--bridge requires --precision float without --scalar")
+    print(build(args.root, args.jobs, args.precision, args.scalar, args.build_dir, args.bridge))
