@@ -2,10 +2,15 @@ import 'package:wade_fluid/src/drive.dart';
 import 'package:wade_fluid/src/model.dart';
 
 class FluidWorker {
-  new({this.stepsPerBatch, this.audioLookbehindMicros = 80000});
+  new({
+    this.stepsPerBatch,
+    this.audioLookbehindMicros = 80000,
+    this.execution = FluidExecution.isolate,
+  });
 
   final int? stepsPerBatch;
   final int audioLookbehindMicros;
+  final FluidExecution execution;
 
   Stream<FluidSnapshot> get snapshots => const Stream.empty();
   Future<void> start([String? path]) => Future.error(

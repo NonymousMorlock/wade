@@ -122,6 +122,10 @@ class IntegrationMetrics {
           'audio_lookbehind_ms': snapshot == null
               ? null
               : snapshot.audioLookbehindMicros / 1000,
+          'worker_execution': snapshot?.execution.name,
+          'worker_caller_changes': snapshot?.workerCallerChanges,
+          'worker_execution_changes': snapshot?.workerExecutionChanges,
+          'worker_execution_tid': snapshot?.workerExecutionTid,
           'worker_accounting_complete': complete,
           'worker_all_batches': complete
               ? last.workerBatches - first.workerBatches

@@ -13,12 +13,17 @@ import 'package:wade_fluid/src/native_audio.dart';
 
 /// Owns one isolate, one native world, and at most one snapshot request.
 class FluidWorker {
-  new({this.stepsPerBatch, this.audioLookbehindMicros = 80000});
+  new({
+    this.stepsPerBatch,
+    this.audioLookbehindMicros = 80000,
+    this.execution = FluidExecution.isolate,
+  });
 
   /// Null retains the 30 Hz cadence (100 substeps per nine deadlines).
   /// An explicit 1–12 steps selects a uniform batch; physics stays at 3 ms.
   final int? stepsPerBatch;
   final int audioLookbehindMicros;
+  final FluidExecution execution;
   final _events = StreamController<FluidSnapshot>.broadcast(sync: true);
   final _port = ReceivePort();
   final _ready = Completer<void>();
@@ -52,7 +57,13 @@ class FluidWorker {
     _port.listen(_receive);
     _isolate = await Isolate.spawn(
       _entry,
-      [path, _port.sendPort, stepsPerBatch ?? 0, audioLookbehindMicros],
+      [
+        path,
+        _port.sendPort,
+        stepsPerBatch ?? 0,
+        audioLookbehindMicros,
+        execution.index,
+      ],
       onError: _port.sendPort,
       onExit: _port.sendPort,
       debugName: 'fluid solver',
@@ -107,6 +118,10 @@ class FluidWorker {
           workerWorstWakeMicros: message[24] as int,
           workQuantumMicros: message[25] as int,
           audioLookbehindMicros: message[26] as int,
+          execution: execution,
+          workerCallerChanges: message[27] as int,
+          workerExecutionChanges: message[28] as int,
+          workerExecutionTid: message[29] as int,
         ),
       );
     } else if (!_closed) {
@@ -228,7 +243,7 @@ void _entry(List<Object> arguments) {
   final lookbehindMicros = arguments[3] as int;
   final port = ReceivePort();
   final binding = Bindings(arguments[0] as String);
-  final engine = _Engine(binding);
+  final engine = _Engine(binding, FluidExecution.values[arguments[4] as int]);
   final drive = DriveBuffer();
   NativeAudio? nativeAudio;
   var audio = false;
@@ -385,6 +400,9 @@ void _entry(List<Object> arguments) {
           worstWakeMicros,
           quantumMicros,
           lookbehindMicros,
+          engine.threadStats[1],
+          engine.threadStats[2],
+          engine.threadStats[4],
         ]);
         return;
       }
@@ -445,21 +463,26 @@ void _entry(List<Object> arguments) {
 }
 
 final class _Engine implements Finalizable {
-  new(this.binding) : _finalizer = NativeFinalizer(binding.destroyPointer) {
+  new(this.binding, this.execution)
+    : _finalizer = NativeFinalizer(binding.destroyPointer) {
     _memoryFinalizer
       ..attach(this, info.cast(), detach: _infoToken)
       ..attach(this, buffer.cast(), detach: _bufferToken)
       ..attach(this, drive.cast(), detach: _driveToken);
     _memoryFinalizer.attach(this, driveMetadata.cast(), detach: _metadataToken);
+    _memoryFinalizer.attach(this, threadStats.cast(), detach: _statsToken);
   }
 
   final Bindings binding;
+  final FluidExecution execution;
   final NativeFinalizer _finalizer;
   static final _memoryFinalizer = NativeFinalizer(calloc.nativeFree);
   final _infoToken = Object();
   final _bufferToken = Object();
   final _driveToken = Object();
   final _metadataToken = Object();
+  final _statsToken = Object();
+  final Pointer<Uint64> threadStats = calloc<Uint64>(6);
   final Pointer<Double> drive = calloc<Double>(12);
   final Pointer<Int64> driveMetadata = calloc<Int64>(4);
   Pointer<Void> handle = nullptr;
@@ -473,7 +496,12 @@ final class _Engine implements Finalizable {
 
   void reset(List<double> settings) {
     _destroy();
-    handle = binding.create(settings[0], settings[1], settings[2]);
+    handle = binding.createExecution(
+      settings[0],
+      settings[1],
+      settings[2],
+      execution.index,
+    );
     if (handle == nullptr) {
       throw StateError('Cannot create fluid world; check the native console');
     }
@@ -492,7 +520,8 @@ final class _Engine implements Finalizable {
   void copy() {
     if (binding.snapshot(handle, info, buffer, FluidSnapshot.count) != 0 ||
         info.ref.count != FluidSnapshot.count ||
-        info.ref.escaped != 0) {
+        info.ref.escaped != 0 ||
+        binding.threadStats(handle, threadStats, 6) != 0) {
       throw StateError('Invalid native snapshot');
     }
   }
@@ -509,11 +538,13 @@ final class _Engine implements Finalizable {
       ..detach(_infoToken)
       ..detach(_bufferToken)
       ..detach(_driveToken)
-      ..detach(_metadataToken);
+      ..detach(_metadataToken)
+      ..detach(_statsToken);
     calloc
       ..free(info)
       ..free(buffer)
       ..free(drive)
-      ..free(driveMetadata);
+      ..free(driveMetadata)
+      ..free(threadStats);
   }
 }

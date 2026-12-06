@@ -2,6 +2,9 @@ import 'dart:typed_data';
 
 enum FluidDrive { synthetic, audio, nativeAudio }
 
+/// Scheduling probes; ordinary applications retain isolate execution.
+enum FluidExecution { isolate, nativeThread, nativeThreadRetained }
+
 /// Native hook counters; frame counts begin at the adapter, not at the device.
 abstract interface class AudioDiagnostics {
   int get epoch;
@@ -71,6 +74,10 @@ class FluidSnapshot {
     this.workerWorstWakeMicros = 0,
     this.workQuantumMicros = 33333,
     this.audioLookbehindMicros = 80000,
+    this.execution = FluidExecution.isolate,
+    this.workerCallerChanges = 0,
+    this.workerExecutionChanges = 0,
+    this.workerExecutionTid = 0,
   });
 
   static const count = 935;
@@ -95,6 +102,10 @@ class FluidSnapshot {
   final int workerWorstWakeMicros;
   final int workQuantumMicros;
   final int audioLookbehindMicros;
+  final FluidExecution execution;
+  final int workerCallerChanges;
+  final int workerExecutionChanges;
+  final int workerExecutionTid;
   final double driveAcceleration;
   final int missingDriveSteps;
   final ByteData particles;

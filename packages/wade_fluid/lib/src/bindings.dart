@@ -30,6 +30,17 @@ class Bindings {
   }
 
   final DynamicLibrary library;
+  late final Pointer<Void> Function(double, double, double, int)
+  createExecution = library
+      .lookupFunction<
+        Pointer<Void> Function(Double, Double, Double, Uint32),
+        Pointer<Void> Function(double, double, double, int)
+      >('wade_create_execution');
+  late final int Function(Pointer<Void>, Pointer<Uint64>, int) threadStats =
+      library.lookupFunction<
+        Int32 Function(Pointer<Void>, Pointer<Uint64>, Uint32),
+        int Function(Pointer<Void>, Pointer<Uint64>, int)
+      >('wade_thread_stats');
   late final Pointer<Void> Function(double, double, double) create = library
       .lookupFunction<
         Pointer<Void> Function(Double, Double, Double),
