@@ -50,7 +50,9 @@ polls diagnostics every 250 ms; PCM and drive packets no longer cross the UI
 isolate. History access is protected by a short mutex; this is bounded storage,
 not a hard realtime or allocation-free plugin claim. Old history is overwritten;
 its eviction counter is not a lost-device-frame counter. Missing intervals are
-integrated as zero at fixed 3 ms steps, with the original 80 ms lookbehind.
+integrated as zero at fixed 3 ms steps, with the original 80 ms lookbehind and
+30 Hz worker cadence. The opt-in 60 ms/two-step (6 ms) trial failed sustained
+worker headroom and remains a probe configuration, not the app default.
 If a scheduled audio frame starts over 120 ms late, the worker rebases its
 wall-to-input clock and increments a visible counter. Physical steps are never
 skipped; lost wall time is not simulated. The last slow frame can still be late,
@@ -71,7 +73,7 @@ state. Device interruptions stop input and surface status. Native failures and
 file/device initialization errors surface in the UI with the worker paused.
 
 The envelope's half-rise is approximately 55 ms even before buffering and
-rendering. The 80 ms lookbehind is additional. `input_bin_age_estimate_p95_ms`
+rendering. The default 80 ms lookbehind is additional. `input_bin_age_estimate_p95_ms`
 measures the arrival-anchored input-bin midpoint to Scene tick for a covered
 substep; it excludes filter delay, unknown device delay and physical liquid
 response. **It is not end-to-end audio-to-visible latency.** The provisional
@@ -186,3 +188,44 @@ stopped. Then run `summarize_profile.py DIRECTORY --minimum-seconds 300`; it
 requires at least 300 s of complete steady windows **per source** and fails on
 missing/non-finite timings. Retain the full log, native/build/source hashes,
 memory samples and screenshots alongside the summary.
+
+For worker scheduling comparisons, preserve the baseline bridge binary and run
+`benchmark_scheduling.py DIRECTORY --library BASELINE_LIBRARY`. Each case starts
+a fresh process, compares default/passive waiting with explicit OpenMP soft
+release, and changes batch size without changing 3 ms physics. `--cases` can
+reverse the order for a repeat. These are headless CPU/work measurements, not
+Flutter latency. The selected bridge now releases resources internally; an
+extra external soft-release case therefore measures a redundant call.
+
+The ordinary app keeps its previous timing defaults. To repeat the smaller-batch
+trial in the same scene/controls, use the probe entry point:
+
+```sh
+ALSA_CONFIG_PATH="$PWD/.local/audio/asound.conf" PULSE_SINK=wade_probe \
+  flutter run --profile -d linux --enable-flutter-gpu \
+  -t tools/audio_probe/profile_scheduling.dart --dart-define=WADE_MEASURE=true
+```
+
+Only this probe reads `WADE_BATCH_STEPS` (default 2) and
+`WADE_AUDIO_LOOKBEHIND_US` (default 60000). It injects an app-owned worker;
+normal flavor entry points use the default worker. Change defines with a full
+relaunch. The saved first trial predates this entry point; its archived source
+and explicit post-trial default restoration are recorded separately.
+
+`monitor_profile.py APP_PID DIRECTORY` writes one-second process CPU/RSS samples
+to `process.jsonl` and labels them from `profile-final.log`. It rejects an
+existing output file and a recycled PID. Start before audio, keep it running
+through both sources, and retain actual sample gaps. It monitors only the named
+app process, not device latency or proof of leak freedom.
+
+To compare the smaller batch against the original audio forcing, copy the saved
+`drive.csv` to a new directory and run:
+
+```sh
+python3 tools/audio_probe/check_native.py DIRECTORY --batch-steps 2 \
+  --reference tools/audio_probe/reference_results.json
+```
+
+The fixture hash must match and final energies must agree at all three
+viscosities. A more frequent compression sample is not a new continuum or
+per-step accuracy guarantee. See [scheduling results](SCHEDULING_RESULTS.md).

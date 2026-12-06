@@ -1,5 +1,10 @@
 # Native audio transport and sustained timing
 
+Follow-up: [worker scheduling investigation](SCHEDULING_RESULTS.md) compares
+OpenMP waiting and smaller batches. The 6 ms / 60 ms trial failed integrated
+headroom and was not selected as the default; the original cadence/lookbehind
+remain, with idle resource release and all-batch accounting added.
+
 6 December 2026. PCM processing now runs through native plugin hooks into a
 fixed history read directly by the fluid worker. The UI isolate no longer
 receives PCM or forwards acceleration packets. This closes the UI-dependent

@@ -36,9 +36,15 @@ codes at the ABI boundary; detailed failures go to stderr. Dart surfaces worker
 errors in application state. No native solver pointer reaches Flutter.
 
 ABI 2 uses the recorded 935-particle layout, 1.5 s common settling and 3 ms fixed
-step. The worker advances 100 substeps every nine 30 Hz deadlines, using integer
-step counts and a monotonic process clock. OpenMP team settings are applied on
-each entry because Dart isolates can move between OS threads. Rendering never
+step. The default worker advances 100 substeps every nine 30 Hz deadlines, using
+integer step counts and a monotonic process clock independently of rendering.
+`FluidWorker(stepsPerBatch:, audioLookbehindMicros:)` exposes these scheduling
+choices for probes: an explicit 1–12 steps selects a uniform batch; null retains
+the default cadence. A 6 ms / 60 ms trial failed the integrated headroom gate
+and was not selected as the default. OpenMP team settings are applied on
+each entry because Dart isolates can move between OS threads. The native bridge
+soft-releases OpenMP resources before yielding to Dart, preserving fast barriers
+inside each batch without keeping idle teams spinning between calls. Rendering never
 drives solver time. Pause freezes the world; resume rebases deadlines without
 simulating the paused interval. Reset destroys/recreates the world and reruns
 common settling, including the viscosity warm-start reset and reproducible kick.
@@ -47,7 +53,7 @@ Synthetic forcing retains its exact substep integral. ABI 2 adds
 The entire block is validated before any step; settling ignores external drive.
 The worker integrates the overlap of timestamped audio bins with each substep.
 The app's `FluidDrive.nativeAudio` reads a shared 768 ms native history directly
-from the solver isolate, with an 80 ms lookbehind. `native/audio` builds as a
+from the solver isolate, with the original 80 ms lookbehind. `native/audio` builds as a
 separate small C++17 library in Linux CMake; it uses the pinned plugins' exported
 hooks without changing their sources. PCM buffers are processed and released
 synchronously before those hooks return. Source receipt times/frame sequences
@@ -69,7 +75,9 @@ stable ID in native byte order. A pull request copies this into
 `TransferableTypedData`; materialization gives Flutter owned bytes. At most one
 snapshot request and one control command are in flight. A slow renderer gets the
 latest copied state when it asks; there is no growing snapshot queue. The app
-retains one latest packet and updates 935 persistent instance matrices by ID.
+retains the latest packet and updates 935 persistent instance matrices by ID.
+Measurement windows also retain their first and last snapshot for cumulative
+work accounting; this adds bounded packet retention, not a growing queue.
 Old experiment packets are rejected by generation. BLoC emits control/lifecycle
 state only, not particles. Measurement histories are capped and cleared in ten
 second windows. Native allocations have finalizer fallbacks, and normal shutdown
@@ -79,7 +87,12 @@ The scene uses one low-resolution icosphere batch, a container frame and a base.
 It displays physical snapshots directly, without fabricated wave motion or
 surface reconstruction. HUD snapshot age is measured from native copy completion;
 it naturally grows while paused. Worker debt is lateness relative to its
-monotonic frame deadline. These measurements do not establish audio latency.
+monotonic batch deadline. Cumulative work, batch counts and worst work/debt/wake
+times cover every batch since reset, including batches between display snapshots.
+The ten-second metrics derive worker headroom from total work divided by physical
+time advanced; this excludes audio-device, UI/raster and idle scheduling costs.
+The reported `worker_p95_ms` still samples the last batch observed at display
+ticks, rather than all batches. These measurements do not establish audio latency.
 
 ## Verify and measure
 

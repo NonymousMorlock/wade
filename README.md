@@ -59,6 +59,11 @@ into the solver's input history, independently of the UI isolate; counted frames
 are adapter sequences, not hardware sample IDs. The under-100 ms input-to-visible
 target remains open.
 
+The [scheduling investigation](tools/audio_probe/SCHEDULING_RESULTS.md) adds
+native idle-thread release and complete worker accounting. A sustained 6 ms
+batch trial failed the headroom gate, so the app retains its original worker
+cadence; smaller batches remain an opt-in probe.
+
 See the [native package](packages/wade_fluid/README.md) for the ABI, ownership,
 build requirements, verification commands, and current platform limits.
 Integration measurements and saved captures are described in
