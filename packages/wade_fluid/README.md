@@ -35,14 +35,24 @@ because the upstream solver uses singletons. C++ exceptions become failure
 codes at the ABI boundary; detailed failures go to stderr. Dart surfaces worker
 errors in application state. No native solver pointer reaches Flutter.
 
-ABI 1 uses the recorded 935-particle layout, 1.5 s common settling and 3 ms fixed
+ABI 2 uses the recorded 935-particle layout, 1.5 s common settling and 3 ms fixed
 step. The worker advances 100 substeps every nine 30 Hz deadlines, using integer
 step counts and a monotonic process clock. OpenMP team settings are applied on
 each entry because Dart isolates can move between OS threads. Rendering never
 drives solver time. Pause freezes the world; resume rebases deadlines without
 simulating the paused interval. Reset destroys/recreates the world and reruns
 common settling, including the viscosity warm-start reset and reproducible kick.
-The initial prototype uses synthetic drive only.
+Synthetic forcing retains its exact substep integral. ABI 2 adds
+`wade_advance_driven`: one finite, bounded [-6, 6] m/s² mean per fixed step.
+The entire block is validated before any step; settling ignores external drive.
+The worker integrates the overlap of timestamped audio bins with each substep.
+An 80 ms lookbehind, one packet in flight plus 144 ms coalesced, and a 768 ms
+worker ring bound application input storage. Missing intervals contribute zero.
+Source epochs discard stale input after seek/reset/interruption. Audio worker
+starts over 120 ms late rebase the input clock and report a resync; physical
+steps are preserved and lost wall time is not simulated. See the
+[audio contract](../../tools/audio_probe/README.md) for conversion, timing
+estimates, plugin buffering limitations and remaining latency gates.
 
 The worker retains one reusable 48-byte metadata allocation and one 18,700-byte
 particle buffer. Each mixed particle record is float32 x/y/z/speed plus uint32
@@ -88,7 +98,7 @@ used for performance conclusions. See
 [INTEGRATION_RESULTS.md](../../tools/fluid_probe/INTEGRATION_RESULTS.md).
 
 Linux is the tested integration target. Other native platforms show an unsupported
-message; web selects a non-FFI stub. Mobile/web solver backends, continuous PCM,
-audio clock alignment, surface reconstruction and calibrated material properties
+message; web selects a non-FFI stub. Mobile/web solver backends, hardware audio
+clock alignment, surface reconstruction and calibrated material properties
 remain later milestones. The earlier strict runtime jitter/compression failures
 remain open; they are not erased by passing the probe or displaying particles.

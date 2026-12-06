@@ -47,8 +47,14 @@ flutter run -d linux --enable-flutter-gpu --target lib/main_development.dart
 The app shows 935 simulated particles in a retained, instanced Flutter Scene.
 A background isolate owns the C++ world and its fixed 3 ms clock. Controls offer
 pause/resume, reset, viscosity, and synthetic shaker frequency/acceleration.
-Changes restart the common settling stage. The diagnostics show snapshot age,
-worker debt, and density compression.
+Microphone and in-app music PCM can instead drive a bounded 6 Hz virtual shaker,
+with selectable audio gain. Source/material changes restart common settling;
+playback offers restart and seek. Input is opt-in. The diagnostics show snapshot
+age, worker debt, density compression and missing audio drive steps.
+
+The [audio investigation](tools/audio_probe/README.md) documents the level-to-shaker
+mapping, Linux verification and remaining timing limits. Audio timestamps are
+arrival-based estimates; the under-100 ms input-to-visible target remains open.
 
 See the [native package](packages/wade_fluid/README.md) for the ABI, ownership,
 build requirements, verification commands, and current platform limits.
