@@ -24,7 +24,7 @@ class Bindings {
     if (library.lookupFunction<Uint32 Function(), int Function()>(
           'wade_abi_version',
         )() !=
-        1) {
+        2) {
       throw StateError('Unsupported fluid ABI');
     }
   }
@@ -40,6 +40,11 @@ class Bindings {
         Int32 Function(Pointer<Void>, Uint32),
         int Function(Pointer<Void>, int)
       >('wade_advance');
+  late final int Function(Pointer<Void>, int, Pointer<Double>) advanceDriven =
+      library.lookupFunction<
+        Int32 Function(Pointer<Void>, Uint32, Pointer<Double>),
+        int Function(Pointer<Void>, int, Pointer<Double>)
+      >('wade_advance_driven');
   late final int Function(
     Pointer<Void>,
     Pointer<NativeSnapshot>,

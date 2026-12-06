@@ -16,7 +16,7 @@ struct WadeWorld {
     explicit WadeWorld(const Config& c) : physics(c) {}
 };
 
-uint32_t wade_abi_version(void) { return 1; }
+uint32_t wade_abi_version(void) { return 2; }
 
 WadeWorld* wade_create(double nu, double amplitude, double frequency) {
     bool expected = false;
@@ -37,10 +37,10 @@ WadeWorld* wade_create(double nu, double amplitude, double frequency) {
         Config config(input);
         if (config.dt != .003 || config.settle != 1.5 ||
             std::abs(config.radius - .02/3) > 1e-12)
-            throw std::runtime_error("ABI 1 requires the recorded 3 ms, 935-particle profile");
+            throw std::runtime_error("ABI 2 requires the recorded 3 ms, 935-particle profile");
         auto world = std::make_unique<WadeWorld>(config);
         if (world->physics.fluid->numActiveParticles() != 935)
-            throw std::runtime_error("ABI 1 requires 935 particles");
+            throw std::runtime_error("ABI 2 requires 935 particles");
         return world.release();
     } catch (const std::exception& e) {
         std::cerr << "Wade create: " << e.what() << '\n';
@@ -49,8 +49,11 @@ WadeWorld* wade_create(double nu, double amplitude, double frequency) {
     }
 }
 
-int32_t wade_advance(WadeWorld* world, uint32_t steps) {
+static int32_t advance(WadeWorld* world, uint32_t steps, const double* acceleration) {
     if (!world || steps < 1 || steps > 12) return -1;
+    // Validate the entire block before advancing any physical state.
+    if (acceleration) for (uint32_t i = 0; i < steps; ++i)
+        if (!std::isfinite(acceleration[i]) || std::abs(acceleration[i]) > 6) return -1;
     try {
         // A Dart isolate can move between OS threads across event-loop turns.
         // OpenMP team settings are thread-local, so set them at every entry.
@@ -63,7 +66,7 @@ int32_t wade_advance(WadeWorld* world, uint32_t steps) {
         for (uint32_t i = 0; i < steps; ++i) {
             if (world->step == settleSteps) p.beginExperiment();
             const double t = (double(world->step)-settleSteps)*p.c.dt;
-            p.step(t);
+            p.step(t, acceleration ? acceleration+i : nullptr);
             ++world->step;
             world->metrics = measure(*p.fluid, p.c);
             if (world->metrics.escaped ||
@@ -77,6 +80,15 @@ int32_t wade_advance(WadeWorld* world, uint32_t steps) {
         std::cerr << "Wade advance: " << e.what() << '\n';
         return -1;
     }
+}
+
+int32_t wade_advance(WadeWorld* world, uint32_t steps) {
+    return advance(world, steps, nullptr);
+}
+
+int32_t wade_advance_driven(WadeWorld* world, uint32_t steps, const double* acceleration) {
+    if (!acceleration) return -1;
+    return advance(world, steps, acceleration);
 }
 
 int32_t wade_snapshot(WadeWorld* world, WadeSnapshot* info,

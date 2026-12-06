@@ -22,7 +22,7 @@ def run(library, physics):
     lib.wade_advance.argtypes = [C.c_void_p, C.c_uint32]
     lib.wade_snapshot.argtypes = [C.c_void_p, C.POINTER(Snapshot), C.POINTER(Particle), C.c_uint32]
     lib.wade_destroy.argtypes = [C.c_void_p]
-    assert lib.wade_abi_version() == 1
+    assert lib.wade_abi_version() == 2
     assert C.sizeof(Particle) == 20 and C.sizeof(Snapshot) == 48
     assert not lib.wade_create(float("nan"), 6, 6)
     assert not lib.wade_create(1e-6, 7, 6)

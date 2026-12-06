@@ -1,3 +1,4 @@
+import 'package:wade_fluid/src/drive.dart';
 import 'package:wade_fluid/src/model.dart';
 
 class FluidWorker {
@@ -7,6 +8,7 @@ class FluidWorker {
   );
   Future<void> configure(FluidSettings settings) async {}
   Future<void> setRunning({required bool running}) async {}
+  bool pushDrive(DriveBlock block) => false;
   void requestSnapshot() {}
   Future<void> close() async {}
 }

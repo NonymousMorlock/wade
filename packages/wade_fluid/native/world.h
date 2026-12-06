@@ -235,14 +235,15 @@ struct World {
             weiler->setVDiff(i, Vector3r::Zero());
     }
 
-    double step(double t) {
+    double step(double t, const double* externalAcceleration = nullptr) {
         // Exact mean of ramped sine over this substep (ramp: 1-exp(-t/tau)).
         // This avoids sampling the shaker at the render frequency.
         const auto primitive = [&](double s) {
             const double w = 2*pi*c.frequency, a = -1/c.ramp;
             return -std::cos(w*s)/w - std::exp(a*s)*(a*std::sin(w*s)-w*std::cos(w*s))/(a*a+w*w);
         };
-        const double acceleration = t < 0 ? 0 : c.amplitude*(primitive(t+c.dt)-primitive(t))/c.dt;
+        const double acceleration = t < 0 ? 0 : externalAcceleration ? *externalAcceleration :
+            c.amplitude*(primitive(t+c.dt)-primitive(t))/c.dt;
         Vector3r gravity(0., Real(-9.81-acceleration), 0.);
         sim->setVecValue<Real>(Simulation::GRAVITATION, gravity.data());
         pressure->step();

@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 import 'package:wade_fluid/src/bindings.dart';
+import 'package:wade_fluid/src/drive.dart';
 import 'package:wade_fluid/src/model.dart';
 
 /// Owns one isolate, one native world, and at most one snapshot request.
@@ -21,6 +22,8 @@ class FluidWorker {
   int _generation = 0;
   bool _pending = false;
   bool _closed = false;
+  bool _drivePending = false;
+  DriveBlock? _queuedDrive;
 
   Stream<FluidSnapshot> get snapshots => _events.stream;
 
@@ -54,6 +57,11 @@ class FluidWorker {
       _ready.complete();
     } else if (message is List && message.first == 'ack') {
       _commands.remove(message[1])?.complete();
+    } else if (message is List && message.first == 'driveAck') {
+      _drivePending = false;
+      final queued = _queuedDrive;
+      _queuedDrive = null;
+      if (queued != null && !_closed) _sendDrive(queued);
     } else if (message is List && message.first == 'frame') {
       _pending = false;
       if (_closed || message[1] != _generation) return;
@@ -72,6 +80,10 @@ class FluidWorker {
           sampleMicros: message[11] as int,
           sentMicros: message[12] as int,
           receivedMicros: Timeline.now,
+          driveAcceleration: message[13] as double,
+          missingDriveSteps: message[14] as int,
+          driveTimeMicros: message[15] as int,
+          driveClockResyncs: message[16] as int,
         ),
       );
     } else if (!_closed) {
@@ -103,11 +115,62 @@ class FluidWorker {
 
   Future<void> configure(FluidSettings settings) async {
     ++_generation;
+    _queuedDrive = null;
     await _command('reset', settings.values);
   }
 
   Future<void> setRunning({required bool running}) =>
       _command(running ? 'resume' : 'pause');
+
+  /// One packet in flight plus at most 144 ms coalesced locally. Faster audio
+  /// callbacks must not lose every other block while native stepping is busy.
+  bool pushDrive(DriveBlock block) {
+    if (_closed || _worker == null) return false;
+    if (block.acceleration.isEmpty) return true;
+    if (block.acceleration.length > 48 ||
+        block.acceleration.any((a) => !a.isFinite || a.abs() > 6)) {
+      throw ArgumentError('Invalid drive block');
+    }
+    if (_drivePending) {
+      final queued = _queuedDrive;
+      if (queued == null) {
+        _queuedDrive = DriveBlock(
+          epoch: block.epoch,
+          startMicros: block.startMicros,
+          acceleration: Float64List.fromList(block.acceleration),
+        );
+      } else {
+        if (queued.epoch != block.epoch ||
+            queued.startMicros + queued.acceleration.length * 3000 !=
+                block.startMicros ||
+            queued.acceleration.length + block.acceleration.length > 48) {
+          return false;
+        }
+        _queuedDrive = DriveBlock(
+          epoch: queued.epoch,
+          startMicros: queued.startMicros,
+          acceleration: Float64List.fromList([
+            ...queued.acceleration,
+            ...block.acceleration,
+          ]),
+        );
+      }
+    } else {
+      _sendDrive(block);
+    }
+    return true;
+  }
+
+  void _sendDrive(DriveBlock block) {
+    _drivePending = true;
+    _worker!.send([
+      'drive',
+      _generation,
+      block.epoch,
+      block.startMicros,
+      Float64List.fromList(block.acceleration),
+    ]);
+  }
 
   void requestSnapshot() {
     if (_closed || _pending || _worker == null) return;
@@ -140,6 +203,12 @@ void _entry(List<Object> arguments) {
   final port = ReceivePort();
   final binding = Bindings(arguments[0] as String);
   final engine = _Engine(binding);
+  final drive = DriveBuffer();
+  var audio = false;
+  var generation = 0;
+  var driveAcceleration = 0.0;
+  var driveTimeMicros = 0;
+  var driveClockResyncs = 0;
   var running = false;
   var alive = true;
   var frame = 0;
@@ -153,30 +222,52 @@ void _entry(List<Object> arguments) {
   void schedule() {
     final deadline = baseline + ((frame + 1) * 1000000 / 30).round();
     final begin = baseline + (frame * 1000000 / 30).round();
-    timer = Timer(
-      Duration(microseconds: (begin - Timeline.now).clamp(0, 33334)),
-      () {
-        if (!alive || !running) return;
-        try {
-          final before = Timeline.now;
-          ++frame;
-          // Integer substeps, alternating 11/11/11/11/11/11/11/11/12.
-          final target = (frame * 100) ~/ 9;
-          final previous = ((frame - 1) * 100) ~/ 9;
-          engine.advance(target - previous);
-          final copyStart = Timeline.now;
-          engine.copy();
-          sampleMicros = Timeline.now;
-          copyMs = (sampleMicros - copyStart) / 1000;
-          workMs = (sampleMicros - before) / 1000;
-          debtMs = ((sampleMicros - deadline) / 1000).clamp(0, double.infinity);
-          schedule();
-        } on Object catch (error, stack) {
-          running = false;
-          output.send(['error', '$error', '$stack']);
-        }
-      },
+    final delay = Duration(
+      microseconds: (begin - Timeline.now).clamp(0, 33334),
     );
+    timer = Timer(delay, () {
+      if (!alive || !running) return;
+      if (audio && Timeline.now - begin > 120000) {
+        // Preserve every physical substep, but stop chasing stale wall-clock
+        // input after overload. Report this explicit clock discontinuity;
+        // lost wall time is not simulated or hidden as catch-up.
+        baseline = Timeline.now - (frame * 1000000 / 30).round();
+        ++driveClockResyncs;
+        schedule();
+        return;
+      }
+      try {
+        final before = Timeline.now;
+        ++frame;
+        // Integer substeps, alternating 11/11/11/11/11/11/11/11/12.
+        final target = (frame * 100) ~/ 9;
+        final previous = ((frame - 1) * 100) ~/ 9;
+        if (audio) {
+          for (var i = 0; i < target - previous; ++i) {
+            // Fixed 80 ms lookbehind absorbs block delivery and one worker
+            // quantum. A miss is neutral forcing, never stale sample hold.
+            engine.drive[i] = drive.mean(
+              baseline + (previous + i) * 3000 - 80000,
+            );
+          }
+          driveAcceleration = engine.drive[target - previous - 1];
+          driveTimeMicros = drive.lastCovered
+              ? baseline + (target - 1) * 3000 - 80000 + 1500
+              : 0;
+        }
+        engine.advance(target - previous, audio: audio);
+        final copyStart = Timeline.now;
+        engine.copy();
+        sampleMicros = Timeline.now;
+        copyMs = (sampleMicros - copyStart) / 1000;
+        workMs = (sampleMicros - before) / 1000;
+        debtMs = ((sampleMicros - deadline) / 1000).clamp(0, double.infinity);
+        schedule();
+      } on Object catch (error, stack) {
+        running = false;
+        output.send(['error', '$error', '$stack']);
+      }
+    });
   }
 
   port.listen((dynamic raw) {
@@ -184,6 +275,19 @@ void _entry(List<Object> arguments) {
     final command = message[0];
     final id = message[1];
     try {
+      if (command == 'drive') {
+        if (id == generation && audio && running) {
+          drive.add(
+            DriveBlock(
+              epoch: message[2] as int,
+              startMicros: message[3] as int,
+              acceleration: message[4] as Float64List,
+            ),
+          );
+        }
+        output.send(['driveAck']);
+        return;
+      }
       if (command == 'frame') {
         if (engine.handle == nullptr) {
           throw StateError('Configure the fluid before requesting a snapshot');
@@ -203,12 +307,23 @@ void _entry(List<Object> arguments) {
           copyMs,
           sampleMicros,
           Timeline.now,
+          driveAcceleration,
+          drive.missingSteps,
+          driveTimeMicros,
+          driveClockResyncs,
         ]);
         return;
       }
       timer?.cancel();
       if (command == 'reset') {
-        engine.reset((message[2] as List).cast<double>());
+        final settings = (message[2] as List).cast<double>();
+        audio = settings[3] == 1;
+        ++generation;
+        driveClockResyncs = 0;
+        drive.clear();
+        driveAcceleration = 0;
+        driveTimeMicros = 0;
+        engine.reset(settings);
         frame = 0;
         engine.copy();
         sampleMicros = Timeline.now;
@@ -217,6 +332,9 @@ void _entry(List<Object> arguments) {
         running = true;
       } else if (command == 'pause') {
         running = false;
+        drive.clear();
+        driveAcceleration = 0;
+        driveTimeMicros = 0;
       } else if (command == 'close') {
         alive = false;
         running = false;
@@ -241,7 +359,8 @@ final class _Engine implements Finalizable {
   new(this.binding) : _finalizer = NativeFinalizer(binding.destroyPointer) {
     _memoryFinalizer
       ..attach(this, info.cast(), detach: _infoToken)
-      ..attach(this, buffer.cast(), detach: _bufferToken);
+      ..attach(this, buffer.cast(), detach: _bufferToken)
+      ..attach(this, drive.cast(), detach: _driveToken);
   }
 
   final Bindings binding;
@@ -249,6 +368,8 @@ final class _Engine implements Finalizable {
   static final _memoryFinalizer = NativeFinalizer(calloc.nativeFree);
   final _infoToken = Object();
   final _bufferToken = Object();
+  final _driveToken = Object();
+  final Pointer<Double> drive = calloc<Double>(12);
   Pointer<Void> handle = nullptr;
   final Pointer<NativeSnapshot> info = calloc<NativeSnapshot>();
   final Pointer<Uint8> buffer = calloc<Uint8>(
@@ -267,8 +388,11 @@ final class _Engine implements Finalizable {
     _finalizer.attach(this, handle, detach: this);
   }
 
-  void advance(int steps) {
-    if (binding.advance(handle, steps) != 0) {
+  void advance(int steps, {required bool audio}) {
+    if ((audio
+            ? binding.advanceDriven(handle, steps, drive)
+            : binding.advance(handle, steps)) !=
+        0) {
       throw StateError('Native fluid step failed; check the native console');
     }
   }
@@ -291,9 +415,11 @@ final class _Engine implements Finalizable {
     _destroy();
     _memoryFinalizer
       ..detach(_infoToken)
-      ..detach(_bufferToken);
+      ..detach(_bufferToken)
+      ..detach(_driveToken);
     calloc
       ..free(info)
-      ..free(buffer);
+      ..free(buffer)
+      ..free(drive);
   }
 }
