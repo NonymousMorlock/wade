@@ -13,6 +13,12 @@ import 'package:wade_fluid/src/native_audio.dart';
 
 /// Owns one isolate, one native world, and at most one snapshot request.
 class FluidWorker {
+  new({this.stepsPerBatch, this.audioLookbehindMicros = 80000});
+
+  /// Null retains the 30 Hz cadence (100 substeps per nine deadlines).
+  /// An explicit 1–12 steps selects a uniform batch; physics stays at 3 ms.
+  final int? stepsPerBatch;
+  final int audioLookbehindMicros;
   final _events = StreamController<FluidSnapshot>.broadcast(sync: true);
   final _port = ReceivePort();
   final _ready = Completer<void>();
@@ -29,6 +35,12 @@ class FluidWorker {
   Stream<FluidSnapshot> get snapshots => _events.stream;
 
   Future<void> start([String? libraryPath]) async {
+    final steps = stepsPerBatch;
+    if ((steps != null && (steps < 1 || steps > 12)) ||
+        audioLookbehindMicros < 0 ||
+        audioLookbehindMicros > 768000) {
+      throw ArgumentError('Invalid fluid worker timing');
+    }
     if (!Platform.isLinux) {
       throw UnsupportedError('The fluid prototype currently runs on Linux.');
     }
@@ -40,7 +52,7 @@ class FluidWorker {
     _port.listen(_receive);
     _isolate = await Isolate.spawn(
       _entry,
-      [path, _port.sendPort],
+      [path, _port.sendPort, stepsPerBatch ?? 0, audioLookbehindMicros],
       onError: _port.sendPort,
       onExit: _port.sendPort,
       debugName: 'fluid solver',
@@ -88,6 +100,13 @@ class FluidWorker {
           driveCallbackMicros: message[17] as int,
           driveSourceFrame: message[18] as int,
           driveEpoch: message[19] as int,
+          workerWorkMicros: message[20] as int,
+          workerBatches: message[21] as int,
+          workerWorstWorkMicros: message[22] as int,
+          workerWorstDebtMicros: message[23] as int,
+          workerWorstWakeMicros: message[24] as int,
+          workQuantumMicros: message[25] as int,
+          audioLookbehindMicros: message[26] as int,
         ),
       );
     } else if (!_closed) {
@@ -204,6 +223,9 @@ class FluidWorker {
 // All FFI, allocations, stepping and explicit destruction happen here.
 void _entry(List<Object> arguments) {
   final output = arguments[1] as SendPort;
+  final batchSteps = arguments[2] as int;
+  final quantumMicros = batchSteps == 0 ? 33333 : batchSteps * 3000;
+  final lookbehindMicros = arguments[3] as int;
   final port = ReceivePort();
   final binding = Bindings(arguments[0] as String);
   final engine = _Engine(binding);
@@ -227,21 +249,31 @@ void _entry(List<Object> arguments) {
   var debtMs = 0.0;
   var workMs = 0.0;
   var copyMs = 0.0;
+  var totalWorkMicros = 0;
+  var worstWorkMicros = 0;
+  var worstDebtMicros = 0;
+  var worstWakeMicros = 0;
   Timer? timer;
 
+  int elapsed(int batches) => batchSteps == 0
+      ? (batches * 1000000 / 30).round()
+      : batches * quantumMicros;
+
   void schedule() {
-    final deadline = baseline + ((frame + 1) * 1000000 / 30).round();
-    final begin = baseline + (frame * 1000000 / 30).round();
+    final begin = baseline + elapsed(frame);
+    final deadline = baseline + elapsed(frame + 1);
     final delay = Duration(
-      microseconds: (begin - Timeline.now).clamp(0, 33334),
+      microseconds: (begin - Timeline.now).clamp(0, quantumMicros + 1),
     );
     timer = Timer(delay, () {
       if (!alive || !running) return;
+      final wakeMicros = (Timeline.now - begin).clamp(0, 1 << 62);
+      if (wakeMicros > worstWakeMicros) worstWakeMicros = wakeMicros;
       if (audio && Timeline.now - begin > 120000) {
         // Preserve every physical substep, but stop chasing stale wall-clock
         // input after overload. Report this explicit clock discontinuity;
         // lost wall time is not simulated or hidden as catch-up.
-        baseline = Timeline.now - (frame * 1000000 / 30).round();
+        baseline = Timeline.now - elapsed(frame);
         ++driveClockResyncs;
         schedule();
         return;
@@ -249,12 +281,15 @@ void _entry(List<Object> arguments) {
       try {
         final before = Timeline.now;
         ++frame;
-        // Integer substeps, alternating 11/11/11/11/11/11/11/11/12.
-        final target = (frame * 100) ~/ 9;
-        final previous = ((frame - 1) * 100) ~/ 9;
+        final target = batchSteps == 0
+            ? (frame * 100) ~/ 9
+            : frame * batchSteps;
+        final previous = batchSteps == 0
+            ? ((frame - 1) * 100) ~/ 9
+            : target - batchSteps;
         if (useNativeAudio) {
           final missing = nativeAudio!.sample(
-            baseline + previous * 3000 - 80000,
+            baseline + previous * 3000 - lookbehindMicros,
             target - previous,
             engine.drive,
             engine.driveMetadata,
@@ -268,15 +303,15 @@ void _entry(List<Object> arguments) {
           driveEpoch = engine.driveMetadata[3];
         } else if (audio) {
           for (var i = 0; i < target - previous; ++i) {
-            // Fixed 80 ms lookbehind absorbs block delivery and one worker
-            // quantum. A miss is neutral forcing, never stale sample hold.
+            // Lookbehind absorbs block delivery; uncovered input is neutral,
+            // never a stale sample hold. This is separate from batch size.
             engine.drive[i] = drive.mean(
-              baseline + (previous + i) * 3000 - 80000,
+              baseline + (previous + i) * 3000 - lookbehindMicros,
             );
           }
           driveAcceleration = engine.drive[target - previous - 1];
           driveTimeMicros = drive.lastCovered
-              ? baseline + (target - 1) * 3000 - 80000 + 1500
+              ? baseline + (target - 1) * 3000 - lookbehindMicros + 1500
               : 0;
         }
         engine.advance(target - previous, audio: audio);
@@ -285,7 +320,12 @@ void _entry(List<Object> arguments) {
         sampleMicros = Timeline.now;
         copyMs = (sampleMicros - copyStart) / 1000;
         workMs = (sampleMicros - before) / 1000;
-        debtMs = ((sampleMicros - deadline) / 1000).clamp(0, double.infinity);
+        final workMicros = sampleMicros - before;
+        final debtMicros = (sampleMicros - deadline).clamp(0, 1 << 62);
+        totalWorkMicros += workMicros;
+        if (workMicros > worstWorkMicros) worstWorkMicros = workMicros;
+        if (debtMicros > worstDebtMicros) worstDebtMicros = debtMicros;
+        debtMs = debtMicros / 1000;
         schedule();
       } on Object catch (error, stack) {
         running = false;
@@ -338,6 +378,13 @@ void _entry(List<Object> arguments) {
           driveCallbackMicros,
           driveSourceFrame,
           driveEpoch,
+          totalWorkMicros,
+          frame,
+          worstWorkMicros,
+          worstDebtMicros,
+          worstWakeMicros,
+          quantumMicros,
+          lookbehindMicros,
         ]);
         return;
       }
@@ -362,6 +409,9 @@ void _entry(List<Object> arguments) {
         driveTimeMicros = 0;
         engine.reset(settings);
         frame = 0;
+        totalWorkMicros = worstWorkMicros = worstDebtMicros = worstWakeMicros =
+            0;
+        workMs = copyMs = 0;
         engine.copy();
         sampleMicros = Timeline.now;
         debtMs = 0;
@@ -383,7 +433,7 @@ void _entry(List<Object> arguments) {
         return;
       }
       // Rebase after controls/pause, preserving physical time and step count.
-      baseline = Timeline.now - (frame * 1000000 / 30).round();
+      baseline = Timeline.now - elapsed(frame);
       if (running) schedule();
       output.send(['ack', id]);
     } on Object catch (error, stack) {

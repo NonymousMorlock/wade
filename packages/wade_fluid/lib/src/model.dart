@@ -64,6 +64,13 @@ class FluidSnapshot {
     this.driveCallbackMicros = 0,
     this.driveSourceFrame = 0,
     this.driveEpoch = 0,
+    this.workerWorkMicros = 0,
+    this.workerBatches = 0,
+    this.workerWorstWorkMicros = 0,
+    this.workerWorstDebtMicros = 0,
+    this.workerWorstWakeMicros = 0,
+    this.workQuantumMicros = 33333,
+    this.audioLookbehindMicros = 80000,
   });
 
   static const count = 935;
@@ -78,6 +85,16 @@ class FluidSnapshot {
   final int driveSourceFrame;
   final int driveEpoch;
   final int driveClockResyncs;
+
+  /// Cumulative since world reset, covering every batch, including those
+  /// between display snapshots. Work includes native audio sampling and copy.
+  final int workerWorkMicros;
+  final int workerBatches;
+  final int workerWorstWorkMicros;
+  final int workerWorstDebtMicros;
+  final int workerWorstWakeMicros;
+  final int workQuantumMicros;
+  final int audioLookbehindMicros;
   final double driveAcceleration;
   final int missingDriveSteps;
   final ByteData particles;

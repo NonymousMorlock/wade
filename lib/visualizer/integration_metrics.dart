@@ -25,6 +25,9 @@ class IntegrationMetrics {
   int _ticks = 0;
   int _snapshots = 0;
   int _lastStep = -1;
+  FluidSnapshot? _firstCounter;
+  FluidSnapshot? _lastCounter;
+  bool _counterReset = false;
 
   void _timings(List<FrameTiming> timings) {
     for (final frame in timings) {
@@ -42,6 +45,14 @@ class IntegrationMetrics {
     final now = Timeline.now;
     ++_ticks;
     if (snapshot != null) {
+      final previous = _lastCounter;
+      if (previous != null &&
+          (snapshot.step < previous.step ||
+              snapshot.workerWorkMicros < previous.workerWorkMicros)) {
+        _counterReset = true;
+      }
+      _firstCounter ??= snapshot;
+      _lastCounter = snapshot;
       if (_age.length < 1200) _age.add((now - snapshot.sampleMicros) / 1000);
       if (_lastStep != snapshot.step && _work.length < 1200) {
         ++_snapshots;
@@ -66,7 +77,8 @@ class IntegrationMetrics {
           '${snapshot.time.toStringAsFixed(2)} s  ·  '
           '${(_ticks / seconds).toStringAsFixed(1)} fps  ·  '
           'snapshot age ${_age.last.toStringAsFixed(0)} ms\n'
-          'Worker ${snapshot.workMs.toStringAsFixed(1)} ms / 33.3 ms  ·  '
+          'Worker ${snapshot.workMs.toStringAsFixed(1)} ms / '
+          '${(snapshot.workQuantumMicros / 1000).toStringAsFixed(1)} ms  ·  '
           'debt ${snapshot.debtMs.toStringAsFixed(1)} ms  ·  '
           'compression ${(snapshot.compression * 100).toStringAsFixed(3)}%\n'
           'Audio acceleration ${snapshot.driveAcceleration.toStringAsFixed(2)} m/s² · '
@@ -75,6 +87,17 @@ class IntegrationMetrics {
     }
     if (seconds >= 10) {
       if (const bool.fromEnvironment('WADE_MEASURE')) {
+        final first = _firstCounter;
+        final last = _lastCounter;
+        final complete =
+            !_counterReset &&
+            first != null &&
+            last != null &&
+            last.step > first.step;
+        final workFraction = complete
+            ? (last.workerWorkMicros - first.workerWorkMicros) /
+                  ((last.step - first.step) * 3000)
+            : null;
         final report = {
           'seconds': seconds,
           'scene_fps': _ticks / seconds,
@@ -93,6 +116,27 @@ class IntegrationMetrics {
           'transfer_p95_ms': _percentile(_transfer, .95),
           'apply_p95_ms': _percentile(_apply, .95),
           'worker_p95_ms': _percentile(_work, .95),
+          'worker_quantum_ms': snapshot == null
+              ? null
+              : snapshot.workQuantumMicros / 1000,
+          'audio_lookbehind_ms': snapshot == null
+              ? null
+              : snapshot.audioLookbehindMicros / 1000,
+          'worker_accounting_complete': complete,
+          'worker_all_batches': complete
+              ? last.workerBatches - first.workerBatches
+              : null,
+          'worker_work_fraction': workFraction,
+          'worker_headroom': workFraction == null ? null : 1 - workFraction,
+          'worker_worst_work_ms': snapshot == null
+              ? null
+              : snapshot.workerWorstWorkMicros / 1000,
+          'worker_worst_debt_ms': snapshot == null
+              ? null
+              : snapshot.workerWorstDebtMicros / 1000,
+          'worker_worst_wake_ms': snapshot == null
+              ? null
+              : snapshot.workerWorstWakeMicros / 1000,
           'native_copy_p95_ms': _percentile(_copy, .95),
           'debt_max_ms': _percentile(_debt, 1),
           'frame_count': _ui.length,
@@ -116,6 +160,8 @@ class IntegrationMetrics {
       _start = now;
       _ticks = 0;
       _snapshots = 0;
+      _firstCounter = _lastCounter = null;
+      _counterReset = false;
     }
   }
 
