@@ -46,13 +46,22 @@ Synthetic forcing retains its exact substep integral. ABI 2 adds
 `wade_advance_driven`: one finite, bounded [-6, 6] m/s² mean per fixed step.
 The entire block is validated before any step; settling ignores external drive.
 The worker integrates the overlap of timestamped audio bins with each substep.
-An 80 ms lookbehind, one packet in flight plus 144 ms coalesced, and a 768 ms
-worker ring bound application input storage. Missing intervals contribute zero.
+The app's `FluidDrive.nativeAudio` reads a shared 768 ms native history directly
+from the solver isolate, with an 80 ms lookbehind. `native/audio` builds as a
+separate small C++17 library in Linux CMake; it uses the pinned plugins' exported
+hooks without changing their sources. PCM buffers are processed and released
+synchronously before those hooks return. Source receipt times/frame sequences
+are recorded at these hooks, not at ADC/DAC hardware. UI stalls do not queue PCM
+into Dart. The original `FluidDrive.audio` owned-packet path (one packet in flight
+plus 144 ms coalesced, 768 ms worker history) remains available for headless
+regression checks. Missing intervals contribute zero in both paths.
 Source epochs discard stale input after seek/reset/interruption. Audio worker
 starts over 120 ms late rebase the input clock and report a resync; physical
 steps are preserved and lost wall time is not simulated. See the
 [audio contract](../../tools/audio_probe/README.md) for conversion, timing
-estimates, plugin buffering limitations and remaining latency gates.
+estimates, plugin buffering limitations and remaining latency gates. Native
+delivery-to-Scene timing is recorded separately from estimated source-bin age;
+neither measurement includes hardware, filter or fluid response latency.
 
 The worker retains one reusable 48-byte metadata allocation and one 18,700-byte
 particle buffer. Each mixed particle record is float32 x/y/z/speed plus uint32

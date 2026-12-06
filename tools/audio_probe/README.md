@@ -34,25 +34,35 @@ not an expansion of the calibrated material or shaker bandwidth.
 
 ## Timing, ownership and interruptions
 
-Both adapters count PCM frames. Neither public stream provides hardware sample
-IDs or ADC/DAC timestamps. The first block's arrival minus its duration anchors
+Both adapters now process PCM synchronously through exported native plugin hooks
+in `native/audio/audio.cpp`. Neither hook provides hardware sample IDs or ADC/DAC
+timestamps. The first block's native receipt time minus its duration anchors
 an **estimated** monotonic origin. Later timestamps advance by sample count.
 A mapping discrepancy above 120 ms or an arrival gap above 180 ms resets that
 origin and starts a new epoch. The watchdog reports missing PCM; missing input
 contributes zero acceleration, never an indefinitely held last value. Clipping,
 resyncs, rejected drive steps and clock discrepancy are reported.
 
-The UI consumes PCM synchronously, then sends owned Float64 acceleration means:
-one packet in flight plus at most 48 coalesced values (144 ms). The worker owns
-256 timestamped values (768 ms); consumed/missing intervals are integrated at
-fixed 3 ms steps, using an 80 ms lookbehind. Dropped intervals contribute zero.
+The native bridge applies the same DSP as the pure Dart reference, writes 256
+timestamped 3 ms means (768 ms), and frees each plugin packet synchronously.
+The solver reads that fixed history directly from its isolate. The UI only
+polls diagnostics every 250 ms; PCM and drive packets no longer cross the UI
+isolate. History access is protected by a short mutex; this is bounded storage,
+not a hard realtime or allocation-free plugin claim. Old history is overwritten;
+its eviction counter is not a lost-device-frame counter. Missing intervals are
+integrated as zero at fixed 3 ms steps, with the original 80 ms lookbehind.
 If a scheduled audio frame starts over 120 ms late, the worker rebases its
 wall-to-input clock and increments a visible counter. Physical steps are never
 skipped; lost wall time is not simulated. The last slow frame can still be late,
 but later steps consume recent audio instead of replaying catch-up input.
 No PCM is queued or retained by application state. Particle delivery remains
-independent and bounded. These bounds cover Wade's queues; the plugins' upstream
-native-to-Dart callbacks are not proven bounded under an arbitrary UI stall.
+independent and bounded. Recorder packets are released with their matching
+`delete[]`; SoLoud packet tokens are synchronously claimed and released using
+its `nativeFree`. The recorder still buffers 2048 frames before its hook, and
+the mixer still has its 128 ms native ring with 4096-byte notifications (512
+stereo F32 frames). Those plugin/device buffers can lose data under backend or
+whole-process stalls; the adapter sequence cannot diagnose hardware loss.
+The old Dart packet path is retained only for worker regression probes.
 
 Pause stops microphone streaming/device capture and pauses the music voice.
 Seek also restarts mixer capture so old playhead samples are not relabelled.
@@ -66,6 +76,10 @@ measures the arrival-anchored input-bin midpoint to Scene tick for a covered
 substep; it excludes filter delay, unknown device delay and physical liquid
 response. **It is not end-to-end audio-to-visible latency.** The provisional
 under-100 ms target is not established by this prototype.
+`native_delivery_to_scene_p95_ms` instead measures the delivery timestamp of the
+native packet completing the final covered solver bin to the Scene tick. Snapshots
+also carry that packet's counted frame and epoch, making this path traceable
+without interpreting arrival estimates as hardware timestamps.
 
 ## Build and verification
 
@@ -73,6 +87,9 @@ Use the native build/app commands in [the package guide](../../packages/wade_flu
 `flutter_recorder` 2.0.8, `flutter_soloud` 5.5.1 and `file_selector` 1.1.0 are
 pinned in the root lockfile. Audio native build hooks compile their C++ sources
 and can fetch Xiph prebuilds on first use; no audio source changes are vendored.
+Linux CMake builds/bundles `libwade_audio.so`; a full relaunch is required after
+editing its C++ source. It resolves the already-loaded pinned plugin DSOs and
+joins their current engine registration; hook/format failures surface in the UI.
 The package license files identify recorder and player as Apache-2.0; their
 bundled miniaudio/SoLoud/codec notices remain part of those dependencies.
 
@@ -82,6 +99,12 @@ python3 tools/audio_probe/generate_fixture.py .local/audio --seconds 36
 dart --disable-dart-dev --packages=.dart_tool/package_config.json \
   tools/audio_probe/check_pcm.dart .local/audio
 python3 tools/audio_probe/check_native.py .local/audio
+# Native DSP parity, metadata, history bounds and failure recovery:
+mkdir -p .local/audio_timing
+g++ -std=c++17 -O3 -Wall -Wextra -Werror -fPIC -shared \
+  native/audio/audio.cpp -ldl -pthread -o .local/audio_timing/libwade_audio.so
+python3 tools/audio_probe/check_native_audio.py .local/audio \
+  --library .local/audio_timing/libwade_audio.so
 python3 tools/audio_probe/check_stall.py
 # Existing synthetic-drive ownership/equivalence regressions:
 python3 tools/fluid_probe/test_bridge.py --physics .local/integration/physics
@@ -136,6 +159,30 @@ backend/device or interruption is gap-free. Startup offsets are not hardware
 latency measurements. Remove only the two test modules afterwards (source first,
 then sink) using their returned IDs.
 
+With those same isolated routes, the compiled runtime probe verifies an 800 ms
+mixer PCM drought while playback continues, counted recovery, named microphone
+ownership, pause/resume and native client release:
+
+```sh
+ALSA_CONFIG_PATH="$PWD/.local/audio/asound.conf" PULSE_SINK=wade_probe \
+  flutter run -d linux --enable-flutter-gpu -t tools/audio_probe/check_runtime.dart \
+  --dart-define=WADE_AUDIO_PROBE="$PWD/.local/audio_timing"
+```
+
+Generate the fixture in that directory first. The probe saves
+`final-runtime-check.json`, fails on missing data/wrong routing, and exits after
+cleanup. Run native FFI lifecycle probes as compiled code; injecting a new FFI
+lookup through VM expression evaluation hit a Dart 3.14 kernel assertion during
+this investigation. That failed debugger log is retained separately.
+
 `WADE_MEASURE=true` enables bounded `WADE_AUDIO` and `WADE_METRICS` measurement
 windows in the ordinary app. Avoid concurrent compiles/solvers for profile runs.
 See [RESULTS.md](RESULTS.md) for the measured outcome and remaining gates.
+
+For sustained profiling, generate a 336 s fixture, save the app log as
+`profile-final.log` under the measurement directory, and run both sources with
+that fixture through the isolated routes above. Keep other compiles/solvers
+stopped. Then run `summarize_profile.py DIRECTORY --minimum-seconds 300`; it
+requires at least 300 s of complete steady windows **per source** and fails on
+missing/non-finite timings. Retain the full log, native/build/source hashes,
+memory samples and screenshots alongside the summary.

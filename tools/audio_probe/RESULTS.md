@@ -1,5 +1,9 @@
 # Linux audio integration results
 
+This is the initial Dart PCM prototype report. The subsequent bounded native
+transport and five-minute-per-source measurements are recorded in
+[TIMING_RESULTS.md](TIMING_RESULTS.md); the original evidence below is retained.
+
 6 December 2026. A working microphone/music prototype is implemented. Its
 under-100 ms input-to-visible latency gate remains **open**. All motion still
 comes from the same viscous fluid solver. The explicit virtual transducer maps

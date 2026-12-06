@@ -54,7 +54,10 @@ age, worker debt, density compression and missing audio drive steps.
 
 The [audio investigation](tools/audio_probe/README.md) documents the level-to-shaker
 mapping, Linux verification and remaining timing limits. Audio timestamps are
-arrival-based estimates; the under-100 ms input-to-visible target remains open.
+anchored at native plugin delivery. A bounded native tap processes PCM directly
+into the solver's input history, independently of the UI isolate; counted frames
+are adapter sequences, not hardware sample IDs. The under-100 ms input-to-visible
+target remains open.
 
 See the [native package](packages/wade_fluid/README.md) for the ABI, ownership,
 build requirements, verification commands, and current platform limits.
