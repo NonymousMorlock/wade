@@ -17,6 +17,14 @@ typedef struct {
 
 uint32_t wade_abi_version(void);
 WadeWorld* wade_create(double nu_m2_s, double acceleration_m_s2, double frequency_hz);
+// Additive ABI 2 probe: 0 = direct (wade_create), 1 = native owner with idle
+// release, 2 = native owner retaining its OpenMP team. Serialized synchronous
+// calls; all solver access, construction and destruction use the owner thread.
+WadeWorld* wade_create_execution(double nu_m2_s, double acceleration_m_s2,
+                                double frequency_hz, uint32_t execution);
+// Six uint64 values: calls, caller transitions, execution transitions, first
+// execution TID, last execution TID, last caller TID. Excludes this read/destroy.
+int32_t wade_thread_stats(WadeWorld* world, uint64_t* values, uint32_t capacity);
 // Advance 1..12 fixed substeps, including common settling. Returns 0 on success.
 int32_t wade_advance(WadeWorld* world, uint32_t steps);
 // One mean container acceleration (m/s²) per fixed substep. All values must be

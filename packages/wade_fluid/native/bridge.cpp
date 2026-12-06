@@ -2,6 +2,10 @@
 #include "wade_fluid.h"
 #include "runtime_config.h"
 #include <atomic>
+#include <array>
+#include <sys/syscall.h>
+#include <unistd.h>
+#include "owner.h"
 
 INIT_LOGGING
 INIT_TIMING
@@ -9,6 +13,7 @@ INIT_COUNTING
 
 namespace {
 std::atomic<bool> occupied{false};
+thread_local bool releaseIdle = true;
 
 // Keep fast barriers inside a solver batch, then release the calling thread's
 // OpenMP resources before returning to Dart's event loop. Isolates can migrate
@@ -16,26 +21,24 @@ std::atomic<bool> occupied{false};
 struct IdleThreads {
     ~IdleThreads() {
 #ifdef _OPENMP
-        if (omp_pause_resource(omp_pause_soft, omp_get_initial_device()) != 0)
+        if (releaseIdle && omp_pause_resource(omp_pause_soft, omp_get_initial_device()) != 0)
             std::cerr << "Wade: could not release idle OpenMP resources\n";
 #endif
     }
 };
 }
 
-struct WadeWorld {
+struct FluidState {
     World physics;
     uint64_t step = 0;
     Metrics metrics;
-    explicit WadeWorld(const Config& c) : physics(c) {}
+    explicit FluidState(const Config& c) : physics(c) {}
 };
 
 uint32_t wade_abi_version(void) { return 2; }
 
-WadeWorld* wade_create(double nu, double amplitude, double frequency) {
+static FluidState* createState(double nu, double amplitude, double frequency) {
     IdleThreads idle;
-    bool expected = false;
-    if (!occupied.compare_exchange_strong(expected, true)) return nullptr;
     try {
         if (!std::isfinite(nu) || nu < 1e-6 || nu > .01 ||
             !std::isfinite(amplitude) || amplitude < 0 || amplitude > 6 ||
@@ -53,18 +56,17 @@ WadeWorld* wade_create(double nu, double amplitude, double frequency) {
         if (config.dt != .003 || config.settle != 1.5 ||
             std::abs(config.radius - .02/3) > 1e-12)
             throw std::runtime_error("ABI 2 requires the recorded 3 ms, 935-particle profile");
-        auto world = std::make_unique<WadeWorld>(config);
+        auto world = std::make_unique<FluidState>(config);
         if (world->physics.fluid->numActiveParticles() != 935)
             throw std::runtime_error("ABI 2 requires 935 particles");
         return world.release();
     } catch (const std::exception& e) {
         std::cerr << "Wade create: " << e.what() << '\n';
-        occupied = false;
         return nullptr;
     }
 }
 
-static int32_t advance(WadeWorld* world, uint32_t steps, const double* acceleration) {
+static int32_t advance(FluidState* world, uint32_t steps, const double* acceleration) {
     IdleThreads idle;
     if (!world || steps < 1 || steps > 12) return -1;
     // Validate the entire block before advancing any physical state.
@@ -98,16 +100,7 @@ static int32_t advance(WadeWorld* world, uint32_t steps, const double* accelerat
     }
 }
 
-int32_t wade_advance(WadeWorld* world, uint32_t steps) {
-    return advance(world, steps, nullptr);
-}
-
-int32_t wade_advance_driven(WadeWorld* world, uint32_t steps, const double* acceleration) {
-    if (!acceleration) return -1;
-    return advance(world, steps, acceleration);
-}
-
-int32_t wade_snapshot(WadeWorld* world, WadeSnapshot* info,
+static int32_t snapshot(FluidState* world, WadeSnapshot* info,
                       WadeParticle* particles, uint32_t capacity) {
     if (!world || !info || !particles) return -1;
     const auto& p = world->physics;
@@ -125,9 +118,96 @@ int32_t wade_snapshot(WadeWorld* world, WadeSnapshot* info,
     return 0;
 }
 
+// Mode 0 preserves direct isolate calls; modes 1/2 own all solver access on
+// one native OS thread. Mode 2 retains its OpenMP team between calls and is a
+// probe only: its idle CPU cost depends on the process OpenMP wait policy.
+struct WadeWorld {
+    uint32_t mode;
+    std::unique_ptr<OwnerThread> owner;
+    FluidState* state = nullptr;
+    std::array<uint64_t, 6> stats{};
+    explicit WadeWorld(uint32_t execution) : mode(execution) {
+        if (mode) owner = std::make_unique<OwnerThread>();
+    }
+    template<class F> void run(F&& function) {
+        const uint64_t caller = syscall(SYS_gettid);
+        if (stats[5] && stats[5] != caller) ++stats[1];
+        stats[5] = caller;
+        ++stats[0];
+        auto execute = [&] {
+            releaseIdle = mode != 2;
+            const uint64_t execution = syscall(SYS_gettid);
+            if (stats[4] && stats[4] != execution) ++stats[2];
+            if (!stats[3]) stats[3] = execution;
+            stats[4] = execution;
+            function();
+        };
+        if (owner) owner->invoke(execute);
+        else execute();
+    }
+    ~WadeWorld() {
+        run([&] {
+            // Destruction and OpenMP cleanup always run on the owner too.
+            releaseIdle = true;
+            IdleThreads idle;
+            delete state;
+        });
+    }
+};
+
+WadeWorld* wade_create_execution(double nu, double amplitude, double frequency,
+                                uint32_t execution) {
+    if (execution > 2) return nullptr;
+    bool expected = false;
+    if (!occupied.compare_exchange_strong(expected, true)) return nullptr;
+    try {
+        auto world = std::make_unique<WadeWorld>(execution);
+        world->run([&] { world->state = createState(nu, amplitude, frequency); });
+        if (!world->state) throw std::runtime_error("Cannot create fluid state");
+        return world.release();
+    } catch (const std::exception& e) {
+        std::cerr << "Wade owner: " << e.what() << '\n';
+        occupied = false;
+        return nullptr;
+    }
+}
+
+WadeWorld* wade_create(double nu, double amplitude, double frequency) {
+    return wade_create_execution(nu, amplitude, frequency, 0);
+}
+
+static int32_t dispatchAdvance(WadeWorld* world, uint32_t steps, const double* acceleration) {
+    if (!world) return -1;
+    int32_t result = -1;
+    world->run([&] { result = advance(world->state, steps, acceleration); });
+    return result;
+}
+
+int32_t wade_advance(WadeWorld* world, uint32_t steps) {
+    return dispatchAdvance(world, steps, nullptr);
+}
+
+int32_t wade_advance_driven(WadeWorld* world, uint32_t steps, const double* acceleration) {
+    if (!acceleration) return -1;
+    return dispatchAdvance(world, steps, acceleration);
+}
+
+int32_t wade_snapshot(WadeWorld* world, WadeSnapshot* info,
+                      WadeParticle* particles, uint32_t capacity) {
+    if (!world) return -1;
+    int32_t result = -1;
+    world->run([&] { result = snapshot(world->state, info, particles, capacity); });
+    return result;
+}
+
+int32_t wade_thread_stats(WadeWorld* world, uint64_t* values, uint32_t capacity) {
+    if (!world || !values || capacity < 6) return -1;
+    std::copy(world->stats.begin(), world->stats.end(), values);
+    return 0;
+}
+
 void wade_destroy(void* world) {
     if (!world) return;
-    IdleThreads idle;
     delete static_cast<WadeWorld*>(world);
     occupied = false;
 }
