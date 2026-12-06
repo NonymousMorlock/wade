@@ -1,0 +1,117 @@
+import 'dart:convert';
+import 'dart:developer';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:wade_fluid/wade_fluid.dart';
+
+/// Bounded ten-second measurement windows, including Flutter's raster thread.
+class IntegrationMetrics {
+  new() {
+    SchedulerBinding.instance.addTimingsCallback(_timings);
+  }
+
+  final text = ValueNotifier<String>('Waiting for solver…');
+  final _ui = <double>[];
+  final _raster = <double>[];
+  final _age = <double>[];
+  final _transfer = <double>[];
+  final _apply = <double>[];
+  final _work = <double>[];
+  final _copy = <double>[];
+  final _debt = <double>[];
+  int _start = Timeline.now;
+  int _display = Timeline.now;
+  int _ticks = 0;
+  int _snapshots = 0;
+  int _lastStep = -1;
+
+  void _timings(List<FrameTiming> timings) {
+    for (final frame in timings) {
+      // Prevent growth if a paused/background view stops onTick delivery.
+      if (_ui.length >= 1200) break;
+      _ui.add(frame.buildDuration.inMicroseconds / 1000);
+      _raster.add(frame.rasterDuration.inMicroseconds / 1000);
+    }
+  }
+
+  void tick(FluidSnapshot? snapshot, double applyMs) {
+    final now = Timeline.now;
+    ++_ticks;
+    if (snapshot != null) {
+      if (_age.length < 1200) _age.add((now - snapshot.sampleMicros) / 1000);
+      if (_lastStep != snapshot.step && _work.length < 1200) {
+        ++_snapshots;
+        _lastStep = snapshot.step;
+        _apply.add(applyMs);
+        _work.add(snapshot.workMs);
+        _copy.add(snapshot.copyMs);
+        _debt.add(snapshot.debtMs);
+      }
+    }
+    final seconds = (now - _start) / 1e6;
+    if (now - _display >= 500000 && snapshot != null) {
+      _display = now;
+      text.value =
+          '${snapshot.settling ? 'Settling' : 'Simulation'} '
+          '${snapshot.time.toStringAsFixed(2)} s  ·  '
+          '${(_ticks / seconds).toStringAsFixed(1)} fps  ·  '
+          'snapshot age ${_age.last.toStringAsFixed(0)} ms\n'
+          'Worker ${snapshot.workMs.toStringAsFixed(1)} ms / 33.3 ms  ·  '
+          'debt ${snapshot.debtMs.toStringAsFixed(1)} ms  ·  '
+          'compression ${(snapshot.compression * 100).toStringAsFixed(3)}%';
+    }
+    if (seconds >= 10) {
+      if (const bool.fromEnvironment('WADE_MEASURE')) {
+        final report = {
+          'seconds': seconds,
+          'scene_fps': _ticks / seconds,
+          'snapshot_hz': _snapshots / seconds,
+          'simulation_s': snapshot?.time,
+          'ui_p95_ms': _percentile(_ui, .95),
+          'raster_p95_ms': _percentile(_raster, .95),
+          'snapshot_age_p95_ms': _percentile(_age, .95),
+          'transfer_p95_ms': _percentile(_transfer, .95),
+          'apply_p95_ms': _percentile(_apply, .95),
+          'worker_p95_ms': _percentile(_work, .95),
+          'native_copy_p95_ms': _percentile(_copy, .95),
+          'debt_max_ms': _percentile(_debt, 1),
+          'frame_count': _ui.length,
+        };
+        debugPrint('WADE_METRICS ${jsonEncode(report)}');
+      }
+      for (final list in [
+        _ui,
+        _raster,
+        _age,
+        _transfer,
+        _apply,
+        _work,
+        _copy,
+        _debt,
+      ]) {
+        list.clear();
+      }
+      _start = now;
+      _ticks = 0;
+      _snapshots = 0;
+    }
+  }
+
+  void received(FluidSnapshot snapshot) {
+    if (_transfer.length < 1200) {
+      _transfer.add((snapshot.receivedMicros - snapshot.sentMicros) / 1000);
+    }
+  }
+
+  double? _percentile(List<double> values, double q) {
+    if (values.isEmpty) return null;
+    final sorted = [...values]..sort();
+    return sorted[((sorted.length - 1) * q).round()];
+  }
+
+  void dispose() {
+    SchedulerBinding.instance.removeTimingsCallback(_timings);
+    text.dispose();
+  }
+}

@@ -1,0 +1,12 @@
+import 'package:wade_fluid/src/model.dart';
+
+class FluidWorker {
+  Stream<FluidSnapshot> get snapshots => const Stream.empty();
+  Future<void> start([String? path]) => Future.error(
+    UnsupportedError('The fluid prototype currently runs on Linux.'),
+  );
+  Future<void> configure(FluidSettings settings) async {}
+  Future<void> setRunning({required bool running}) async {}
+  void requestSnapshot() {}
+  Future<void> close() async {}
+}

@@ -91,6 +91,30 @@ install(CODE "
 set(INSTALL_BUNDLE_DATA_DIR "${CMAKE_INSTALL_PREFIX}/data")
 set(INSTALL_BUNDLE_LIB_DIR "${CMAKE_INSTALL_PREFIX}/lib")
 
+# The solver is built separately in Release mode, even for a debug Flutter UI.
+# No network fetches or solver compilation during Flutter's Ninja build.
+get_filename_component(WADE_REPO "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+set(WADE_FLUID_LIBRARY "${WADE_REPO}/.local/fluid_probe/flutter/lib/libwade_fluid.so"
+  CACHE FILEPATH "Prebuilt Linux fluid C ABI")
+if(NOT EXISTS "${WADE_FLUID_LIBRARY}")
+  message(FATAL_ERROR "Build the solver first: python3 tools/fluid_probe/build.py --precision float --bridge")
+endif()
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${WADE_REPO}/tools/fluid_probe/check_build.py"
+  "${WADE_FLUID_LIBRARY}" RESULT_VARIABLE WADE_FLUID_CHECK ERROR_VARIABLE WADE_FLUID_ERROR)
+if(NOT WADE_FLUID_CHECK EQUAL 0)
+  message(FATAL_ERROR "${WADE_FLUID_ERROR}")
+endif()
+# Reconfigure when a bridge source/profile changes so stale binaries fail loud.
+file(GLOB WADE_NATIVE_SOURCES CONFIGURE_DEPENDS "${WADE_REPO}/packages/wade_fluid/native/*")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  ${WADE_NATIVE_SOURCES} "${WADE_REPO}/tools/fluid_probe/runtime_profile.json"
+  "${WADE_REPO}/tools/fluid_probe/target.cmake"
+  "${WADE_REPO}/tools/fluid_probe/check_build.py"
+  "${WADE_FLUID_LIBRARY}")
+install(FILES "${WADE_FLUID_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime)
+
 install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
   COMPONENT Runtime)
 
