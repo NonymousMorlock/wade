@@ -91,6 +91,16 @@ install(CODE "
 set(INSTALL_BUNDLE_DATA_DIR "${CMAKE_INSTALL_PREFIX}/data")
 set(INSTALL_BUNDLE_LIB_DIR "${CMAKE_INSTALL_PREFIX}/lib")
 
+# Small bounded audio tap, independent of the solver build and its manifest.
+# No plugin source is patched; pinned exported native hooks are resolved only
+# after the corresponding plugin engine has been initialized.
+add_library(wade_audio SHARED "../native/audio/audio.cpp")
+target_compile_features(wade_audio PRIVATE cxx_std_17)
+target_compile_options(wade_audio PRIVATE -O3 -Wall -Wextra -Werror)
+target_link_libraries(wade_audio PRIVATE ${CMAKE_DL_LIBS})
+install(TARGETS wade_audio LIBRARY DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime)
+
 # The solver is built separately in Release mode, even for a debug Flutter UI.
 # No network fetches or solver compilation during Flutter's Ninja build.
 get_filename_component(WADE_REPO "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
