@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'fluid_probe'))
 from test_bridge import Particle, Snapshot
 
 
-def run(root, library):
+def run(root, library, batch_steps=12, reference=None):
     lib = C.CDLL(str(library.resolve()))
     lib.wade_create.argtypes = [C.c_double]*3
     lib.wade_create.restype = C.c_void_p
@@ -45,8 +45,8 @@ def run(root, library):
                 # Even a full external drive must be ignored in settling.
                 count = min(12, 500-i)
                 assert lib.wade_advance_driven(handle, count, (C.c_double*count)(*[6]*count)) == 0
-            for i in range(0, len(drive), 12):
-                values = drive[i:i+12]
+            for i in range(0, len(drive), batch_steps):
+                values = drive[i:i+batch_steps]
                 assert lib.wade_advance_driven(handle, len(values), (C.c_double*len(values))(*values)) == 0
                 assert lib.wade_snapshot(handle, C.byref(info), particles, 935) == 0
                 assert info.count == 935 and info.escaped == 0
@@ -69,7 +69,21 @@ def run(root, library):
         'guard_rejections_are_atomic': True,
         'library_sha256': hashlib.sha256(library.read_bytes()).hexdigest(),
         'drive_sha256': hashlib.sha256((root/'drive.csv').read_bytes()).hexdigest(),
+        'batch_steps': batch_steps,
         'cases': results}
+    if reference:
+        previous = json.loads(reference.read_text())['native_safety']
+        assert previous['drive_sha256'] == summary['drive_sha256'], 'Different forcing fixture'
+        differences = []
+        for row, old in zip(results, previous['cases'], strict=True):
+            assert row['viscosity_m2_s'] == old['viscosity_m2_s']
+            assert math.isclose(row['final_energy_j'], old['final_energy_j'], rel_tol=1e-8, abs_tol=1e-12)
+            differences.append(row['final_energy_j'] - old['final_energy_j'])
+        summary['reference_comparison'] = {
+            'reference_sha256': hashlib.sha256(reference.read_bytes()).hexdigest(),
+            'energy_differences_j': differences,
+            'relative_tolerance': 1e-8, 'absolute_tolerance_j': 1e-12,
+            'passed': True}
     (root/'native-check.json').write_text(json.dumps(summary, indent=2)+'\n')
     print(json.dumps(summary, indent=2))
 
@@ -78,5 +92,7 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('output', type=Path)
     p.add_argument('--library', type=Path, default=Path('.local/fluid_probe/flutter/lib/libwade_fluid.so'))
+    p.add_argument('--batch-steps', type=int, choices=range(1, 13), default=12)
+    p.add_argument('--reference', type=Path, help='Compare against reference_results.json native_safety')
     a = p.parse_args()
-    run(a.output, a.library)
+    run(a.output, a.library, a.batch_steps, a.reference)

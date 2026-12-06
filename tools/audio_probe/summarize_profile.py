@@ -49,6 +49,8 @@ def summarize(root, minimum_seconds=0):
                     window = dict(row)
                     window['missing_drive_delta'] = max(0,
                         row['missing_drive_steps'] - previous['missing_drive_steps'])
+                    window['simulation_advanced_s'] = row['simulation_s'] - previous['simulation_s']
+                    window['worker_rebases_delta'] = row['drive_clock_resyncs'] - previous['drive_clock_resyncs']
                     windows.append(window)
                     duration += row['seconds']
             epoch_seconds.append(duration)
@@ -77,6 +79,17 @@ def summarize(root, minimum_seconds=0):
                 max_native_processing_ms=max(r['native_processing_max_ms'] for r in samples),
                 max_invalid_packets=max(r['invalid_packets'] for r in samples),
                 max_history_evictions=max(r['history_evictions'] for r in samples))
+            if any('worker_accounting_complete' in r for r in windows):
+                for row in windows:
+                    if not row.get('worker_accounting_complete') or row.get('worker_all_batches', 0) <= 0:
+                        raise ValueError(f'Incomplete {kind} worker accounting')
+                    if not math.isfinite(row['worker_headroom']):
+                        raise ValueError(f'Nonfinite {kind} worker headroom')
+                results[kind].update(
+                    min_worker_headroom=min(r['worker_headroom'] for r in windows),
+                    max_all_batch_debt_ms=max(r['worker_worst_debt_ms'] for r in windows),
+                    max_all_batch_work_ms=max(r['worker_worst_work_ms'] for r in windows),
+                    max_all_batch_wake_ms=max(r['worker_worst_wake_ms'] for r in windows))
         else:
             results[kind].update(
                 max_processing_p95_ms=max(r['processing_p95_ms'] for r in samples),

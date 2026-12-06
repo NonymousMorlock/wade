@@ -17,8 +17,9 @@ Future<void> main(List<String> args) async {
         : args.first,
   ).absolute.path;
   var frames = 0;
-  for (var cycle = 0; cycle < 3; cycle++) {
-    final worker = FluidWorker();
+  for (var cycle = 0; cycle < 4; cycle++) {
+    final batchSteps = [null, 1, 2, 12][cycle];
+    final worker = FluidWorker(stepsPerBatch: batchSteps);
     final received = <FluidSnapshot>[];
     final errors = <Object>[];
     final sub = worker.snapshots.listen(received.add, onError: errors.add);
@@ -45,6 +46,20 @@ Future<void> main(List<String> args) async {
         live = await pull();
       }
       require(live.time > 0, 'Common settling did not finish');
+      require(
+        (live.time - (live.step * .003 - 1.5)).abs() < 1e-12,
+        'Batching changed the physical timestep',
+      );
+      require(
+        (batchSteps == null
+                ? (live.workerBatches * 100) ~/ 9 == live.step
+                : live.workerBatches * batchSteps == live.step) &&
+            live.workerWorkMicros > 0 &&
+            live.workerWorstWorkMicros > 0 &&
+            live.workQuantumMicros ==
+                (batchSteps == null ? 33333 : batchSteps * 3000),
+        'Worker accounting omitted physical steps between snapshots',
+      );
       require(live.particles.lengthInBytes == 18700, 'Incorrect record size');
       final ids = <int>{};
       for (var i = 0; i < FluidSnapshot.count; i++) {
@@ -87,6 +102,10 @@ Future<void> main(List<String> args) async {
         'Reset did not recreate world',
       );
       require(
+        reset.workerWorkMicros == 0 && reset.workerBatches == 0,
+        'Reset retained worker accounting from the previous world',
+      );
+      require(
         live.particles.getFloat32(0, Endian.host) == retained,
         'Native writes modified an owned Dart snapshot',
       );
@@ -105,6 +124,6 @@ Future<void> main(List<String> args) async {
     require(errors.isEmpty, 'Unexpected shutdown errors: $errors');
   }
   stdout.writeln(
-    jsonEncode({'passed': true, 'cycles': 3, 'snapshots': frames}),
+    jsonEncode({'passed': true, 'cycles': 4, 'snapshots': frames}),
   );
 }
