@@ -17,9 +17,17 @@ Future<void> main(List<String> args) async {
         : args.first,
   ).absolute.path;
   var frames = 0;
-  for (var cycle = 0; cycle < 4; cycle++) {
-    final batchSteps = [null, 1, 2, 12][cycle];
-    final worker = FluidWorker(stepsPerBatch: batchSteps);
+  const cases = [
+    (null, FluidExecution.isolate),
+    (1, FluidExecution.isolate),
+    (2, FluidExecution.isolate),
+    (12, FluidExecution.isolate),
+    (null, FluidExecution.nativeThread),
+    (5, FluidExecution.nativeThread),
+    (5, FluidExecution.nativeThreadRetained),
+  ];
+  for (final (batchSteps, execution) in cases) {
+    final worker = FluidWorker(stepsPerBatch: batchSteps, execution: execution);
     final received = <FluidSnapshot>[];
     final errors = <Object>[];
     final sub = worker.snapshots.listen(received.add, onError: errors.add);
@@ -61,6 +69,16 @@ Future<void> main(List<String> args) async {
         'Worker accounting omitted physical steps between snapshots',
       );
       require(live.particles.lengthInBytes == 18700, 'Incorrect record size');
+      require(
+        live.execution == execution && live.workerExecutionTid > 0,
+        'Missing native execution identity',
+      );
+      if (execution != FluidExecution.isolate) {
+        require(
+          live.workerExecutionChanges == 0,
+          'Native solver moved away from its owner thread',
+        );
+      }
       final ids = <int>{};
       for (var i = 0; i < FluidSnapshot.count; i++) {
         final offset = i * FluidSnapshot.stride;
@@ -124,6 +142,6 @@ Future<void> main(List<String> args) async {
     require(errors.isEmpty, 'Unexpected shutdown errors: $errors');
   }
   stdout.writeln(
-    jsonEncode({'passed': true, 'cycles': 4, 'snapshots': frames}),
+    jsonEncode({'passed': true, 'cycles': cases.length, 'snapshots': frames}),
   );
 }

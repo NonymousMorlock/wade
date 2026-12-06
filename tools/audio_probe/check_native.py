@@ -14,10 +14,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'fluid_probe'))
 from test_bridge import Particle, Snapshot
 
 
-def run(root, library, batch_steps=12, reference=None):
+def run(root, library, batch_steps=12, reference=None, execution=0):
     lib = C.CDLL(str(library.resolve()))
     lib.wade_create.argtypes = [C.c_double]*3
     lib.wade_create.restype = C.c_void_p
+    lib.wade_create_execution.argtypes = [C.c_double]*3 + [C.c_uint32]
+    lib.wade_create_execution.restype = C.c_void_p
     lib.wade_destroy.argtypes = [C.c_void_p]
     lib.wade_advance.argtypes = [C.c_void_p, C.c_uint32]
     lib.wade_advance_driven.argtypes = [C.c_void_p, C.c_uint32, C.POINTER(C.c_double)]
@@ -27,7 +29,7 @@ def run(root, library, batch_steps=12, reference=None):
     assert drive and all(math.isfinite(a) and abs(a) <= 6 for a in drive)
     results = []
     for nu in [1e-6, 1e-4, .01]:
-        handle = lib.wade_create(nu, 6, 6)
+        handle = lib.wade_create_execution(nu, 6, 6, execution)
         assert handle
         info, particles = Snapshot(), (Particle*935)()
         rows = []
@@ -70,6 +72,7 @@ def run(root, library, batch_steps=12, reference=None):
         'library_sha256': hashlib.sha256(library.read_bytes()).hexdigest(),
         'drive_sha256': hashlib.sha256((root/'drive.csv').read_bytes()).hexdigest(),
         'batch_steps': batch_steps,
+        'execution': execution,
         'cases': results}
     if reference:
         previous = json.loads(reference.read_text())['native_safety']
@@ -94,5 +97,6 @@ if __name__ == '__main__':
     p.add_argument('--library', type=Path, default=Path('.local/fluid_probe/flutter/lib/libwade_fluid.so'))
     p.add_argument('--batch-steps', type=int, choices=range(1, 13), default=12)
     p.add_argument('--reference', type=Path, help='Compare against reference_results.json native_safety')
+    p.add_argument('--execution', type=int, choices=range(3), default=0)
     a = p.parse_args()
-    run(a.output, a.library, a.batch_steps, a.reference)
+    run(a.output, a.library, a.batch_steps, a.reference, a.execution)
