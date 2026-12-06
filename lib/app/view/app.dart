@@ -18,7 +18,7 @@ class const App({super.key}) extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
-  late final _audio = AudioInput(onDrive: _experiment.pushDrive);
+  late final _audio = AudioInput();
   bool _audioBusy = false;
   String? _audioError;
   FluidScene? _view;
@@ -122,7 +122,7 @@ class _AppState extends State<App> {
           frequency: settings.frequency,
           drive: kind == AudioSourceKind.synthetic
               ? FluidDrive.synthetic
-              : FluidDrive.audio,
+              : FluidDrive.nativeAudio,
         ),
       );
       if (wasRunning) {

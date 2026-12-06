@@ -36,6 +36,7 @@ class IntegrationMetrics {
   }
 
   final _inputAge = <double>[];
+  final _callbackAge = <double>[];
 
   void tick(FluidSnapshot? snapshot, double applyMs) {
     final now = Timeline.now;
@@ -51,6 +52,9 @@ class IntegrationMetrics {
         _debt.add(snapshot.debtMs);
         if (snapshot.driveTimeMicros != 0) {
           _inputAge.add((now - snapshot.driveTimeMicros) / 1000);
+        }
+        if (snapshot.driveCallbackMicros != 0) {
+          _callbackAge.add((now - snapshot.driveCallbackMicros) / 1000);
         }
       }
     }
@@ -80,6 +84,9 @@ class IntegrationMetrics {
           'missing_drive_steps': snapshot?.missingDriveSteps,
           'drive_clock_resyncs': snapshot?.driveClockResyncs,
           'input_bin_age_estimate_p95_ms': _percentile(_inputAge, .95),
+          'native_delivery_to_scene_p95_ms': _percentile(_callbackAge, .95),
+          'drive_source_frame': snapshot?.driveSourceFrame,
+          'drive_epoch': snapshot?.driveEpoch,
           'ui_p95_ms': _percentile(_ui, .95),
           'raster_p95_ms': _percentile(_raster, .95),
           'snapshot_age_p95_ms': _percentile(_age, .95),
@@ -102,6 +109,7 @@ class IntegrationMetrics {
         _copy,
         _debt,
         _inputAge,
+        _callbackAge,
       ]) {
         list.clear();
       }
