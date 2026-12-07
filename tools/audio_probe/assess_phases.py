@@ -129,7 +129,7 @@ def profile(root, replay=None):
                              covered_frames=len(covered), worst=max(covered, key=lambda r: r['solver_ns'], default=None)))
     keys = ('solver_ns', 'observed_wait_ns', 'tracing_and_entry_ns', *COUNTS, *(f'{p}_ns' for p in PHASES))
     result = dict(source=steady['source'], settings=path.name.replace('-steps.csv', '.json'),
-                batches=len(data), last_frame=last, steps=sum(r['count'] for r in data.values()), windows=steady['windows'],
+                batches=len(data), first_frame=min(data), last_frame=last, steps=sum(r['count'] for r in data.values()), windows=steady['windows'],
                 headroom_range=steady['headroom_range'], windows_below_20_percent=steady['windows_below_20_percent'],
                 seconds=steady['steady_wall_s'], missing_steps=steady['steady_missing_steps'],
                 worker_rebases=steady['worker_rebases'], episodes=episodes, worst=worst,
