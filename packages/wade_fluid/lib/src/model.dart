@@ -30,9 +30,12 @@ class FluidSettings {
     this.acceleration = 6,
     this.frequency = 6,
     this.drive = FluidDrive.synthetic,
+    this.audioLookbehindMicros = defaultAudioLookbehindMicros,
   });
 
+  static const defaultAudioLookbehindMicros = 80000;
   final FluidDrive drive;
+  final int audioLookbehindMicros;
   final double viscosity;
   final double acceleration;
   final double frequency;

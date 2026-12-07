@@ -141,6 +141,9 @@ class _AppState extends State<App> {
           viscosity: settings.viscosity,
           acceleration: settings.acceleration,
           frequency: settings.frequency,
+          audioLookbehindMicros: kind == AudioSourceKind.music
+              ? 60000
+              : FluidSettings.defaultAudioLookbehindMicros,
           drive: kind == AudioSourceKind.synthetic
               ? FluidDrive.synthetic
               : FluidDrive.nativeAudio,
@@ -316,6 +319,8 @@ class _AppState extends State<App> {
                           onChanged: (value) => _reset(
                             FluidSettings(
                               drive: state.settings.drive,
+                              audioLookbehindMicros:
+                                  state.settings.audioLookbehindMicros,
                               viscosity: value,
                               acceleration: state.settings.acceleration,
                               frequency: state.settings.frequency,

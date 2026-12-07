@@ -8,9 +8,10 @@ class FluidWorker {
     this.coveredAudioCatchUp = false,
     this.nativeAudioWakeDelays = const {},
     this.addWakeDelaysToWait = false,
-    this.audioLookbehindMicros = 80000,
+    int? audioLookbehindMicros,
     this.execution = FluidExecution.isolate,
-  });
+  }) : audioLookbehindMicros =
+           audioLookbehindMicros ?? FluidSettings.defaultAudioLookbehindMicros;
 
   final int? stepsPerBatch;
 

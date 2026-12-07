@@ -19,9 +19,9 @@ class FluidWorker {
     this.coveredAudioCatchUp = false,
     this.nativeAudioWakeDelays = const {},
     this.addWakeDelaysToWait = false,
-    this.audioLookbehindMicros = 80000,
+    int? audioLookbehindMicros,
     this.execution = FluidExecution.isolate,
-  });
+  }) : _lookbehindOverride = audioLookbehindMicros;
 
   /// Null retains the 30 Hz cadence (100 substeps per nine deadlines).
   /// An explicit 1–12 steps selects a uniform batch; physics stays at 3 ms.
@@ -39,7 +39,12 @@ class FluidWorker {
 
   /// Add probe delays to the ordinary timer wait, preserving inherited debt.
   final bool addWakeDelaysToWait;
-  final int audioLookbehindMicros;
+  final int? _lookbehindOverride;
+
+  /// Default for an unconfigured world. An explicit probe setting applies
+  /// across all sources for the lifetime of this worker.
+  int get audioLookbehindMicros =>
+      _lookbehindOverride ?? FluidSettings.defaultAudioLookbehindMicros;
   final FluidExecution execution;
   final _events = StreamController<FluidSnapshot>.broadcast(sync: true);
   final _port = ReceivePort();
@@ -177,9 +182,13 @@ class FluidWorker {
   }
 
   Future<void> configure(FluidSettings settings) async {
+    final lookbehind = _lookbehindOverride ?? settings.audioLookbehindMicros;
+    if (lookbehind < 0 || lookbehind > 768000) {
+      throw RangeError.range(lookbehind, 0, 768000, 'audioLookbehindMicros');
+    }
     ++_generation;
     _queuedDrive = null;
-    await _command('reset', settings.values);
+    await _command('reset', [...settings.values, lookbehind.toDouble()]);
   }
 
   Future<void> setRunning({required bool running}) =>
@@ -265,7 +274,7 @@ void _entry(List<Object> arguments) {
   final output = arguments[1] as SendPort;
   final batchSteps = arguments[2] as int;
   final quantumMicros = batchSteps == 0 ? 33333 : batchSteps * 3000;
-  final lookbehindMicros = arguments[3] as int;
+  var lookbehindMicros = arguments[3] as int;
   final port = ReceivePort();
   final binding = Bindings(arguments[0] as String);
   final engine = _Engine(binding, FluidExecution.values[arguments[4] as int]);
@@ -504,6 +513,7 @@ void _entry(List<Object> arguments) {
       timer?.cancel();
       if (command == 'reset') {
         final settings = (message[2] as List).cast<double>();
+        lookbehindMicros = settings[4].toInt();
         audio = settings[3] != 0;
         useNativeAudio = settings[3] == 2;
         if (useNativeAudio) {
