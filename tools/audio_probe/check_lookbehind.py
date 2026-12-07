@@ -12,7 +12,7 @@ from check_native_audio import load
 from replay_catchup import elapsed, steps
 
 
-def check(library, packet_frames, channels):
+def check(library, packet_frames, channels, *, settings=None):
     lib = load(library)
     packet = (C.c_float * (2 * packet_frames * channels))(
         *(
@@ -22,6 +22,8 @@ def check(library, packet_frames, channels):
     )
     values, meta = (C.c_double * 12)(), (C.c_int64 * 4)()
     origin = 1_000_000
+    if settings is None:
+        settings = (45, 50, 55, 60, 80) if channels == 2 else (75, 79, 80, 85)
 
     def arrival(k):
         return origin + (k * packet_frames * 1_000_000 + 24000) // 48000
@@ -37,7 +39,6 @@ def check(library, packet_frames, channels):
 
     def sweep(packets):
         cases = matched = worst = 0
-        settings = (45, 50, 55, 60, 80) if channels == 2 else (75, 79, 80, 85)
         failed = dict.fromkeys(settings, 0)
         for k in range(36, 36 + 144 // math.gcd(144, packet_frames)):
             # Start each phase with an established origin and ordinary packets.

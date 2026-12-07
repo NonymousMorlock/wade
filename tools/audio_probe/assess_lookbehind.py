@@ -169,7 +169,7 @@ def verify_app(root, log, accepted, manifest):
         raise ValueError("No app report matched the measured generation")
 
 
-def analyze(root, duration):
+def analyze(root, duration, *, expected_frames=None, sensitivity_ms=None):
     m = json.loads((root / "manifest.json").read_text())
     setting = m["lookbehind_us"]
     log = (root / "profile-final.log").read_text()
@@ -198,7 +198,12 @@ def analyze(root, duration):
         )
     ):
         raise ValueError("Steady interval lacks continuous active native input")
-    expected_frames = 512 if m["source"] == "music" else 2048
+    if expected_frames is None:
+        expected_frames = 512 if m["source"] == "music" else 2048
+    if sensitivity_ms is None:
+        sensitivity_ms = (
+            (45, 47, 50, 55, 60, 80) if m["source"] == "music" else (75, 77, 79, 80, 85)
+        )
     excess = [a["frames"] - expected_frames * a["callbacks"] for a in observed]
     clock_error = [round(a["clock_error_ms"] * 1000) for a in observed]
     bounds = [s.bounds(setting) for _, s in steady]
@@ -286,11 +291,7 @@ def analyze(root, duration):
         reported_frames_minus_nominal_callbacks=[min(excess), max(excess)],
         sensitivity_incomplete_batches={
             str(ms): sum(not lo <= ms * 1000 <= hi for lo, hi in bounds)
-            for ms in (
-                (45, 47, 50, 55, 60, 80)
-                if m["source"] == "music"
-                else (75, 77, 79, 80, 85)
-            )
+            for ms in sensitivity_ms
         },
         rebases=len(resets),
         skipped_us=sum(r["done_us"] - r["begin_us"] for r in resets),
