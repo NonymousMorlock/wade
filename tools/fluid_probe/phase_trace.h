@@ -2,6 +2,9 @@
 #pragma once
 #include <openssl/sha.h>
 #include <cstdio>
+#ifdef WADE_MEMBER_PROBE
+#include "member_trace.h"
+#endif
 
 namespace {
 int64_t tick() {
@@ -34,7 +37,12 @@ struct Region {
     void (*body)(void*);
     void* data;
     ParallelTimes* times;
-    struct alignas(64) Member { int64_t end = 0; };
+    struct alignas(64) Member {
+        int64_t end = 0;
+#ifdef WADE_MEMBER_PROBE
+        MemberSpan span;
+#endif
+    };
     std::array<Member, 4> members{};
 };
 
@@ -44,12 +52,33 @@ void runMember(void* data) {
     if (member >= 4) { region.body(region.data); return; }
     if (member == 0 && omp_get_num_threads() != 4) region.times->complete = false;
     if (member == 0) activeRegion = region.times;
+#ifdef WADE_MEMBER_PROBE
+    thread_local SchedulerReader reader;
+    auto& span = region.members[member].span;
+    span.tid = reader.tid;
+    span.valid = reader.sample(span.begin);
+    memberBody = &span;
+#endif
     region.body(region.data);
+#ifdef WADE_MEMBER_PROBE
+    memberBody = nullptr;
+    span.valid = reader.sample(span.end) && span.valid;
+#endif
     region.members[member].end = tick();
     if (member == 0) activeRegion = nullptr;
 }
 
 void barrier(void (*call)()) {
+#ifdef WADE_MEMBER_PROBE
+    if (memberBody) {
+        const auto begin = tick();
+        call();
+        const auto elapsed = tick() - begin;
+        memberBody->barrierNs += elapsed;
+        if (activeRegion) activeRegion->barrier += elapsed;
+        return;
+    }
+#endif
     if (!activeRegion) { call(); return; }
     const auto begin = tick();
     call();
@@ -74,8 +103,21 @@ struct StepObservation {
     std::array<ParallelTimes, phaseCount> parallel{};
     std::array<double, 3> before = totals();
     int64_t start = tick();
-    StepObservation() { activeStep = parallel.data(); }
-    ~StepObservation() { activeStep = nullptr; }
+#ifdef WADE_MEMBER_PROBE
+    MemberObservations members;
+#endif
+    StepObservation() {
+        activeStep = parallel.data();
+#ifdef WADE_MEMBER_PROBE
+        memberStep = &members;
+#endif
+    }
+    ~StepObservation() {
+        activeStep = nullptr;
+#ifdef WADE_MEMBER_PROBE
+        memberStep = nullptr;
+#endif
+    }
 };
 
 struct CloseFile { void operator()(FILE* file) const { std::fclose(file); } };
@@ -88,6 +130,9 @@ File createFile(const std::string& path) {
 
 struct PhaseTrace {
     File steps, snapshots;
+#ifdef WADE_MEMBER_PROBE
+    File members;
+#endif
     explicit PhaseTrace(const Config& config) {
         const char* dir = std::getenv("WADE_PHASE_DIR");
         if (!dir || !*dir) throw std::runtime_error("Set WADE_PHASE_DIR to a fresh directory");
@@ -97,6 +142,12 @@ struct PhaseTrace {
         if (std::fprintf(settings.get(), "{\"nu\":%.17g,\"amplitude\":%.17g,\"frequency\":%.17g}\n",
                          config.nu, config.amplitude, config.frequency) < 0 || std::fflush(settings.get()))
             throw std::runtime_error("Cannot write phase trace settings");
+#ifdef WADE_MEMBER_PROBE
+        members = createFile(prefix + "-members.csv");
+        std::fputs("step,region,phase,member,tid,cpu_begin,cpu_end,dispatch_ns,return_ns,"
+                   "begin_before_ns,begin_after_ns,end_before_ns,end_after_ns,thread_cpu_ns,"
+                   "runqueue_ns,voluntary,involuntary,barrier_ns\n", members.get());
+#endif
         steps = createFile(prefix + "-steps.csv");
         snapshots = createFile(prefix + "-snapshots.csv");
         std::fputs("step,offset,count,applied,start_ns,end_ns,p_iter,d_iter,v_iter,p_ns,d_ns,v_ns", steps.get());
@@ -110,6 +161,11 @@ struct PhaseTrace {
               unsigned count, double applied, World& world) {
         const auto end = tick();
         const auto after = totals();
+#ifdef WADE_MEMBER_PROBE
+        writeMembers(members.get(), index, observation.members);
+        if (offset + 1 == count && std::fflush(members.get()))
+            throw std::runtime_error("Cannot flush member trace");
+#endif
         auto* out = steps.get();
         std::fprintf(out, "%llu,%u,%u,%.17g,%lld,%lld,%u,%u,%u",
             static_cast<unsigned long long>(index), offset, count, applied,
@@ -159,10 +215,25 @@ void __wrap_GOMP_parallel(void (*body)(void*), void* data, unsigned threads, uns
         __real_GOMP_parallel(body, data, threads, flags);
         return;
     }
-    auto& times = activeStep[currentPhase()];
+    const auto phase = currentPhase();
+    auto& times = activeStep[phase];
     Region region{body, data, &times};
+#ifdef WADE_MEMBER_PROBE
+    const auto dispatch = tick();
+#endif
     __real_GOMP_parallel(runMember, &region, threads, flags);
     const auto returned = tick();
+#ifdef WADE_MEMBER_PROBE
+    const int ordinal = ++memberStep->regions;
+    for (const auto& m : region.members)
+        if (!m.span.valid) throw std::runtime_error("Cannot read member scheduler counters");
+    if (returned - dispatch >= slowRegionNs) {
+        SlowRegion record{phase, ordinal, dispatch, returned};
+        for (size_t i = 0; i < region.members.size(); ++i)
+            record.members[i] = region.members[i].span;
+        memberStep->slow.push_back(record);
+    }
+#endif
     int64_t last = 0;
     for (const auto& member : region.members) {
         if (!member.end) times.complete = false;

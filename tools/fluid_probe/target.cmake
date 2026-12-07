@@ -31,11 +31,14 @@ endif()
 # Explicit probe target only. Link the same solver archive as the app and
 # intercept just its references to GCC's parallel region and barrier calls.
 if(WADE_FLUTTER_BRIDGE)
-  add_library(wade_phase_probe SHARED EXCLUDE_FROM_ALL "${WADE_NATIVE}/bridge.cpp")
-  target_include_directories(wade_phase_probe PRIVATE "${CMAKE_BINARY_DIR}" "${CMAKE_CURRENT_LIST_DIR}")
-  target_compile_definitions(wade_phase_probe PRIVATE WADE_PHASE_PROBE)
-  target_link_libraries(wade_phase_probe PRIVATE SPlisHSPlasH Threads::Threads crypto)
-  target_link_options(wade_phase_probe PRIVATE "-Wl,--version-script=${WADE_NATIVE}/exports.map"
-    "-Wl,--wrap=GOMP_parallel,--wrap=GOMP_barrier,--wrap=GOMP_loop_end")
-  set_property(TARGET wade_phase_probe APPEND PROPERTY LINK_DEPENDS "${WADE_NATIVE}/exports.map")
+  foreach(probe IN ITEMS wade_phase_probe wade_member_probe)
+    add_library(${probe} SHARED EXCLUDE_FROM_ALL "${WADE_NATIVE}/bridge.cpp")
+    target_include_directories(${probe} PRIVATE "${CMAKE_BINARY_DIR}" "${CMAKE_CURRENT_LIST_DIR}")
+    target_compile_definitions(${probe} PRIVATE WADE_PHASE_PROBE)
+    target_link_libraries(${probe} PRIVATE SPlisHSPlasH Threads::Threads crypto)
+    target_link_options(${probe} PRIVATE "-Wl,--version-script=${WADE_NATIVE}/exports.map"
+      "-Wl,--wrap=GOMP_parallel,--wrap=GOMP_barrier,--wrap=GOMP_loop_end")
+    set_property(TARGET ${probe} APPEND PROPERTY LINK_DEPENDS "${WADE_NATIVE}/exports.map")
+  endforeach()
+  target_compile_definitions(wade_member_probe PRIVATE WADE_MEMBER_PROBE)
 endif()
