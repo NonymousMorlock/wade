@@ -14,14 +14,18 @@ Future<void> main(List<String> arguments) async {
   }
 
   if (arguments.any(
-    (arg) => ![
-      'steps',
-      'lookbehind-us',
-      'execution',
-    ].any((name) => arg.startsWith('--$name=')),
+    (arg) =>
+        arg != '--covered-catch-up' &&
+        arg != '--stall-trial' &&
+        ![
+          'steps',
+          'lookbehind-us',
+          'execution',
+        ].any((name) => arg.startsWith('--$name=')),
   )) {
     throw ArgumentError(
-      'Expected --steps=0..12, --lookbehind-us=0..768000, --execution=0..2',
+      'Expected --steps=0..12, --lookbehind-us=0..768000, --execution=0..2, '
+      'optional --covered-catch-up and --stall-trial',
     );
   }
   final steps = setting(
@@ -47,6 +51,10 @@ Future<void> main(List<String> arguments) async {
   await bootstrap(
     () => App(
       worker: FluidWorker(
+        coveredAudioCatchUp: arguments.contains('--covered-catch-up'),
+        nativeAudioWakeDelays: arguments.contains('--stall-trial')
+            ? const {101: 138000, 176: 213000, 251: 300000}
+            : const {},
         tracePath: Platform.environment['WADE_WORKER_TRACE'],
         stepsPerBatch: steps == 0 ? null : steps,
         audioLookbehindMicros: lookbehind,
