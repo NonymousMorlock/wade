@@ -282,3 +282,8 @@ For per-member scheduling measurements, build `wade_member_probe` and use
 the same profile entry point and fixture routes. The controlled replay
 compares two logical CPU placements on the same physical core. The commands
 and results are in the [member scheduling study](MEMBER_SCHEDULING_RESULTS.md).
+
+For the two- versus four-thread comparison, `probe_team_size.py` checks the
+observed teams and replays the same batches with the ordinary bridge.
+The [team-size study](TEAM_SIZE_RESULTS.md) includes the controlled load,
+snapshot and iteration checks, timings, and reproduction commands.
