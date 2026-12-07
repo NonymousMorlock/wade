@@ -265,3 +265,10 @@ current runtime sources, library identities, whole active windows and execution
 counters. Incomplete trials are preserved and excluded. `plot_ownership.py`
 uses the recorded plotting environment to save PNG/SVG comparisons. See
 [ownership results](OWNERSHIP_RESULTS.md) for the decision and limitations.
+
+For per-batch timing, set `WADE_WORKER_TRACE` to a new CSV path when launching
+the scheduling probe. Use `--steps=0 --lookbehind-us=80000 --execution=0` for
+the normal cadence. The trace records each scheduled attempt, including clock
+rebases, and breaks down native advancement and OpenMP release on the executing
+thread. For steady-window selection and reproduction see the
+[worker stall measurements](STALL_RESULTS.md).

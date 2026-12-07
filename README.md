@@ -70,6 +70,11 @@ execution recorded no caller-thread changes in these trials; native ownership
 did not establish a consistent timing improvement. The app keeps its defaults,
 with thread identity counters and opt-in modes available for further probes.
 
+Per-batch Linux traces now connect individual audio-clock rebases to their
+preceding work. In the retained-default music and loopback microphone trials,
+solver overruns accounted for more than 92% of every measured steady clock shift.
+See the [worker stall results](tools/audio_probe/STALL_RESULTS.md).
+
 See the [native package](packages/wade_fluid/README.md) for the ABI, ownership,
 build requirements, verification commands, and current platform limits.
 Integration measurements and saved captures are described in
