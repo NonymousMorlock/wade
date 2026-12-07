@@ -9,6 +9,7 @@ import json
 import math
 import os
 from pathlib import Path
+from time import perf_counter_ns
 
 from test_bridge import Particle, Snapshot
 
@@ -39,12 +40,16 @@ def replay(settings, library, output, through_frame, phases):
     frame = step = 0
 
     def compare(expected):
-        if lib.wade_snapshot(handle, C.byref(info), particles, len(particles)) != 0:
+        start = perf_counter_ns()
+        status = lib.wade_snapshot(handle, C.byref(info), particles, len(particles))
+        elapsed = perf_counter_ns() - start
+        if status != 0:
             raise RuntimeError('Snapshot failed')
         if (info.step != step or info.count != len(particles) or info.escaped or
                 int(expected['step']) != step or sha(bytes(info)) != expected['info_sha256'] or
                 sha(bytes(particles)) != expected['particles_sha256']):
             raise ValueError(f'Snapshot mismatch at frame {frame}, step {step}')
+        return elapsed
 
     steps_path = settings.with_name(settings.stem + '-steps.csv')
     snaps_path = settings.with_name(settings.stem + '-snapshots.csv')
@@ -58,7 +63,7 @@ def replay(settings, library, output, through_frame, phases):
             else:
                 expected = itertools.chain([first], expected)
             writer = csv.writer(out)
-            writer.writerow(['frame', 'step', 'solver_ns', 'solver_cpu_ns', 'release_ns', 'release_cpu_ns'])
+            writer.writerow(['frame', 'step', 'solver_ns', 'solver_cpu_ns', 'release_ns', 'release_cpu_ns', 'snapshot_ns'])
             for snap in expected:
                 frame += 1
                 count = int(snap['step']) - step
@@ -74,8 +79,8 @@ def replay(settings, library, output, through_frame, phases):
                 if lib.wade_advance_timed(handle, count, (C.c_double * count)(*values), times, 4) != 0:
                     raise RuntimeError(f'Advance failed at frame {frame}')
                 step += count
-                compare(snap)
-                writer.writerow([frame, step, *times])
+                snapshot_ns = compare(snap)
+                writer.writerow([frame, step, *times, snapshot_ns])
                 if frame == through_frame:
                     break
             if not frame or (through_frame is not None and frame != through_frame):

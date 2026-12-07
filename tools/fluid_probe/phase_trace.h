@@ -1,4 +1,4 @@
-// Linux/GCC diagnostic build of the serialized, four-thread fluid bridge.
+// Linux/GCC diagnostic build of the serialized fluid bridge.
 #pragma once
 #include <openssl/sha.h>
 #include <cstdio>
@@ -37,6 +37,7 @@ struct Region {
     void (*body)(void*);
     void* data;
     ParallelTimes* times;
+    int observedTeam = 0;
     struct alignas(64) Member {
         int64_t end = 0;
 #ifdef WADE_MEMBER_PROBE
@@ -50,8 +51,10 @@ void runMember(void* data) {
     auto& region = *static_cast<Region*>(data);
     const int member = omp_get_thread_num();
     if (member >= 4) { region.body(region.data); return; }
-    if (member == 0 && omp_get_num_threads() != 4) region.times->complete = false;
-    if (member == 0) activeRegion = region.times;
+    if (member == 0) {
+        region.observedTeam = omp_get_num_threads();
+        activeRegion = region.times;
+    }
 #ifdef WADE_MEMBER_PROBE
     thread_local SchedulerReader reader;
     auto& span = region.members[member].span;
@@ -153,7 +156,7 @@ struct PhaseTrace {
         std::fputs("step,offset,count,applied,start_ns,end_ns,p_iter,d_iter,v_iter,p_ns,d_ns,v_ns", steps.get());
         for (const char* phase : {"p", "d", "v", "other"})
             std::fprintf(steps.get(), ",%s_regions,%s_barrier_ns,%s_peer_ns,%s_tail_ns", phase, phase, phase, phase);
-        std::fputs("\n", steps.get());
+        std::fputs(",team_size\n", steps.get());
         std::fputs("step,info_sha256,particles_sha256\n", snapshots.get());
     }
 
@@ -176,11 +179,11 @@ struct PhaseTrace {
         for (size_t i = 0; i < after.size(); ++i)
             std::fprintf(out, ",%lld", std::llround((after[i] - observation.before[i]) * 1e6));
         for (const auto& p : observation.parallel) {
-            if (!p.complete) throw std::runtime_error("Expected flat four-member OpenMP teams");
+            if (!p.complete) throw std::runtime_error("Unexpected OpenMP team in phase trace");
             std::fprintf(out, ",%d,%lld,%lld,%lld", p.regions, static_cast<long long>(p.barrier),
                 static_cast<long long>(p.peer), static_cast<long long>(p.tail));
         }
-        std::fputc('\n', out);
+        std::fprintf(out, ",%d\n", std::min(4, omp_get_thread_limit()));
         if (std::ferror(out) || (offset + 1 == count && std::fflush(out)))
             throw std::runtime_error("Failed to write physical steps");
     }
@@ -234,8 +237,14 @@ void __wrap_GOMP_parallel(void (*body)(void*), void* data, unsigned threads, uns
         memberStep->slow.push_back(record);
     }
 #endif
+    // The bridge requests four. A diagnostic replay may cap libgomp at two
+    // in the child process. Check the actual team after every joined region.
+    const int size = region.observedTeam;
+    if ((size != 2 && size != 4) || size != std::min(4, omp_get_thread_limit()))
+        times.complete = false;
     int64_t last = 0;
-    for (const auto& member : region.members) {
+    for (int i = 0; i < std::min(size, 4); ++i) {
+        const auto& member = region.members[i];
         if (!member.end) times.complete = false;
         last = std::max(last, member.end);
     }
