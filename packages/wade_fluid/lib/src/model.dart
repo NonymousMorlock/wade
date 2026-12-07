@@ -63,6 +63,8 @@ class FluidSnapshot {
     this.driveAcceleration = 0,
     this.driveTimeMicros = 0,
     this.driveClockResyncs = 0,
+    this.coveredAudioCatchUp = false,
+    this.retainedLateBatches = 0,
     this.missingDriveSteps = 0,
     this.driveCallbackMicros = 0,
     this.driveSourceFrame = 0,
@@ -92,6 +94,10 @@ class FluidSnapshot {
   final int driveSourceFrame;
   final int driveEpoch;
   final int driveClockResyncs;
+  final bool coveredAudioCatchUp;
+
+  /// Fully covered batches completed after wakes over 120 ms late since reset.
+  final int retainedLateBatches;
 
   /// Cumulative since world reset, covering every batch, including those
   /// between display snapshots. Work includes native audio sampling and copy.

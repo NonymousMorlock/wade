@@ -125,6 +125,8 @@ class FluidWorker {
           missingDriveSteps: message[14] as int,
           driveTimeMicros: message[15] as int,
           driveClockResyncs: message[16] as int,
+          coveredAudioCatchUp: coveredAudioCatchUp,
+          retainedLateBatches: message[30] as int,
           driveCallbackMicros: message[17] as int,
           driveSourceFrame: message[18] as int,
           driveEpoch: message[19] as int,
@@ -280,6 +282,7 @@ void _entry(List<Object> arguments) {
   var driveAcceleration = 0.0;
   var driveTimeMicros = 0;
   var driveClockResyncs = 0;
+  var retainedLateBatches = 0;
   var running = false;
   var alive = true;
   var frame = 0;
@@ -395,6 +398,7 @@ void _entry(List<Object> arguments) {
         copyMs = (sampleMicros - copyStart) / 1000;
         workMs = (sampleMicros - before) / 1000;
         final workMicros = sampleMicros - before;
+        if (late) ++retainedLateBatches;
         final debtMicros = (sampleMicros - deadline).clamp(0, 1 << 62);
         totalWorkMicros += workMicros;
         if (workMicros > worstWorkMicros) worstWorkMicros = workMicros;
@@ -482,6 +486,7 @@ void _entry(List<Object> arguments) {
           engine.threadStats[1],
           engine.threadStats[2],
           engine.threadStats[4],
+          retainedLateBatches,
         ]);
         if (trace != null) trace.transferMicros += Timeline.now - sendStart;
         return;
@@ -504,6 +509,7 @@ void _entry(List<Object> arguments) {
         nativeMissing = 0;
         driveCallbackMicros = driveSourceFrame = driveEpoch = 0;
         driveClockResyncs = 0;
+        retainedLateBatches = 0;
         drive.clear();
         driveAcceleration = 0;
         driveTimeMicros = 0;
