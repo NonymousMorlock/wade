@@ -1,0 +1,357 @@
+{
+  "profile_aot_sha256": "982eb1b948a9787ad4397e5c783c70cba73efdf3a06fa0c1be74fbb8f46921c4",
+  "phase_library_sha256": "beb39f51d446b2f72f7c2c45ccea457c6ad0e302307189124d4ceceb2d45afd8",
+  "ordinary_library_sha256": "e65e03faa037d3ab9cf848f6d29053bf14c857af78c8cbd6d38db3cde983be27",
+  "phase_trace_source_sha256": "db558828b93ef6c955f3ca3589e28d94eecf840932527433e7697a6dc3790962",
+  "profiles": [
+    {
+      "source": "music",
+      "batches": 9310,
+      "steps": 103444,
+      "seconds": 310.639341,
+      "windows": 31,
+      "headroom_range": [
+        0.2746786036713813,
+        0.317726871362633
+      ],
+      "windows_below_20_percent": 0,
+      "missing_steps": 0,
+      "worker_rebases": 2,
+      "same_size_batches": 1034,
+      "same_size_distributions": {
+        "solver_ns": {
+          "median": 24422222.0,
+          "p95": 28804276,
+          "max": 214186073
+        },
+        "observed_wait_ns": {
+          "median": 4765199.0,
+          "p95": 7405755,
+          "max": 103086111
+        },
+        "tracing_and_entry_ns": {
+          "median": 96467.0,
+          "p95": 127477,
+          "max": 307697
+        },
+        "p_iter": {
+          "median": 130.0,
+          "p95": 145,
+          "max": 154
+        },
+        "d_iter": {
+          "median": 12.0,
+          "p95": 12,
+          "max": 12
+        },
+        "v_iter": {
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "p_ns": {
+          "median": 10470657.5,
+          "p95": 12578743,
+          "max": 41395622
+        },
+        "d_ns": {
+          "median": 1882252.0,
+          "p95": 2201502,
+          "max": 26065643
+        },
+        "v_ns": {
+          "median": 1079247.5,
+          "p95": 1266326,
+          "max": 24060794
+        },
+        "other_ns": {
+          "median": 10928323.5,
+          "p95": 12700812,
+          "max": 122536537
+        }
+      },
+      "fixture_sha256": "625e0a9afe8847e00303691e7b007d369dd90a24e83072b69726ce3616ea558b",
+      "worker_sha256": "a127ba6928579ecec5dadf562293407a395440ae04e0982859ad81040376dac0",
+      "phase_sha256": "37f70367bc6d69b160f114a7184a8e5dcdf0cdf1b11ea6531867d29bb894ae2c",
+      "live_peak": {
+        "frame": 5580,
+        "step": 62000,
+        "count": 12,
+        "p_iter": 143,
+        "d_iter": 12,
+        "v_iter": 0,
+        "solver_ns": 214186073,
+        "p_ns": 41395622,
+        "d_ns": 26065643,
+        "v_ns": 24060794,
+        "other_ns": 122536537,
+        "tracing_and_entry_ns": 127477,
+        "observed_wait_ns": 103086111,
+        "iteration_signature": "4919887ec2b6950ae1f016c6ae5a36bd1c87398d77664083200a35c4799e08c4",
+        "forcing_sha256": "1840565f96d044f3804d3080e157a219f84e927b00d7b119210701d440c022e3",
+        "regions": 467,
+        "barrier_ns": 55946716,
+        "peer_ns": 47139395,
+        "tail_ns": 22863316
+      },
+      "replay_peak": {
+        "frame": 5580,
+        "step": 62000,
+        "count": 12,
+        "p_iter": 143,
+        "d_iter": 12,
+        "v_iter": 0,
+        "solver_ns": 18282976,
+        "p_ns": 7562657,
+        "d_ns": 1410874,
+        "v_ns": 710817,
+        "other_ns": 8538088,
+        "tracing_and_entry_ns": 60540,
+        "observed_wait_ns": 2542408,
+        "iteration_signature": "4919887ec2b6950ae1f016c6ae5a36bd1c87398d77664083200a35c4799e08c4",
+        "forcing_sha256": "1840565f96d044f3804d3080e157a219f84e927b00d7b119210701d440c022e3",
+        "regions": 467,
+        "barrier_ns": 2325307,
+        "peer_ns": 217101,
+        "tail_ns": 155782
+      },
+      "paired": {
+        "verified_frames": 9710,
+        "verified_steps": 107888,
+        "slowest_percent_pairs": 94,
+        "slowest_percent_delta": {
+          "solver_ns": 1931433786,
+          "observed_wait_ns": 865724384,
+          "tracing_and_entry_ns": 4846390,
+          "p_ns": 626125142,
+          "d_ns": 182201710,
+          "v_ns": 86086017,
+          "other_ns": 1032174527
+        },
+        "steady_distributions": {
+          "solver_ns": {
+            "median": 18225602.5,
+            "p95": 26070722,
+            "max": 91698111
+          },
+          "observed_wait_ns": {
+            "median": 2463280.0,
+            "p95": 5139239,
+            "max": 58372357
+          }
+        }
+      },
+      "manifest_sha256": "cd48f75224751044e5a8ae2153cb9a4368de44b38f960f9ad3a577c4d0b8b6a3",
+      "replay_sha256": "e62e8087a05aa9ea666d4203a32dc04b9f7e3f1513ed036fac795f1b3005380e",
+      "snapshot_sha256": "4bbd620aa766b6dd11dd4822ed844fbfe1cd1c70d833cc50a49298bb85c015b3"
+    },
+    {
+      "source": "microphone",
+      "batches": 9236,
+      "steps": 102622,
+      "seconds": 310.53896100000003,
+      "windows": 31,
+      "headroom_range": [
+        0.04308278580814717,
+        0.33294469446944697
+      ],
+      "windows_below_20_percent": 3,
+      "missing_steps": 0,
+      "worker_rebases": 14,
+      "same_size_batches": 8210,
+      "same_size_distributions": {
+        "solver_ns": {
+          "median": 23335206.5,
+          "p95": 28184491,
+          "max": 598539298
+        },
+        "observed_wait_ns": {
+          "median": 3400713.5,
+          "p95": 6937509,
+          "max": 318336083
+        },
+        "tracing_and_entry_ns": {
+          "median": 98060.0,
+          "p95": 136780,
+          "max": 14347868
+        },
+        "p_iter": {
+          "median": 119.0,
+          "p95": 141,
+          "max": 150
+        },
+        "d_iter": {
+          "median": 11.0,
+          "p95": 11,
+          "max": 11
+        },
+        "v_iter": {
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "p_ns": {
+          "median": 9737023.5,
+          "p95": 12323336,
+          "max": 277732437
+        },
+        "d_ns": {
+          "median": 1771360.5,
+          "p95": 2095968,
+          "max": 62604186
+        },
+        "v_ns": {
+          "median": 1049762.5,
+          "p95": 1241361,
+          "max": 25314357
+        },
+        "other_ns": {
+          "median": 10670339.5,
+          "p95": 12921710,
+          "max": 235545448
+        }
+      },
+      "fixture_sha256": "625e0a9afe8847e00303691e7b007d369dd90a24e83072b69726ce3616ea558b",
+      "worker_sha256": "e9bf12534ffcfaf044dcc120bc123e30d6030ba661c0978173d768ed26467524",
+      "phase_sha256": "5cede5cc0c365a29ff333fbdec279bc36215c29599c8167c8fc6470dfe08ed23",
+      "live_peak": {
+        "frame": 2611,
+        "step": 29011,
+        "count": 11,
+        "p_iter": 104,
+        "d_iter": 11,
+        "v_iter": 0,
+        "solver_ns": 598539298,
+        "p_ns": 277732437,
+        "d_ns": 62604186,
+        "v_ns": 22511898,
+        "other_ns": 235545448,
+        "tracing_and_entry_ns": 145329,
+        "observed_wait_ns": 318336083,
+        "iteration_signature": "4eca75bbbe66f5d56cc119f528575684647da7b5a468af1526dcfc099877380e",
+        "forcing_sha256": "af1af140e932b10449cce087af159d90fd2bd9f9aa6432eb4031a89b0d0301b2",
+        "regions": 403,
+        "barrier_ns": 226792937,
+        "peer_ns": 91543146,
+        "tail_ns": 47894393
+      },
+      "replay_peak": {
+        "frame": 2611,
+        "step": 29011,
+        "count": 11,
+        "p_iter": 104,
+        "d_iter": 11,
+        "v_iter": 0,
+        "solver_ns": 16099439,
+        "p_ns": 5596061,
+        "d_ns": 1084471,
+        "v_ns": 684869,
+        "other_ns": 8676857,
+        "tracing_and_entry_ns": 57181,
+        "observed_wait_ns": 2608996,
+        "iteration_signature": "4eca75bbbe66f5d56cc119f528575684647da7b5a468af1526dcfc099877380e",
+        "forcing_sha256": "af1af140e932b10449cce087af159d90fd2bd9f9aa6432eb4031a89b0d0301b2",
+        "regions": 403,
+        "barrier_ns": 2438439,
+        "peer_ns": 170557,
+        "tail_ns": 134061
+      },
+      "paired": {
+        "verified_frames": 9687,
+        "verified_steps": 107633,
+        "slowest_percent_pairs": 93,
+        "slowest_percent_delta": {
+          "solver_ns": 6016142941,
+          "observed_wait_ns": 3103993591,
+          "tracing_and_entry_ns": 30261816,
+          "p_ns": 1669821910,
+          "d_ns": 420453885,
+          "v_ns": 206052772,
+          "other_ns": 3689552558
+        },
+        "steady_distributions": {
+          "solver_ns": {
+            "median": 17673335.5,
+            "p95": 25458037,
+            "max": 89596520
+          },
+          "observed_wait_ns": {
+            "median": 2367982.5,
+            "p95": 4871453,
+            "max": 57778796
+          }
+        }
+      },
+      "manifest_sha256": "bce5fc791aa108135058c94b475bb0e275e982ec08ec8c7095e92381c73b5873",
+      "replay_sha256": "458f932ee5e0550e804b2062956caf4306b33e8a274e191762cc48e431754aba",
+      "snapshot_sha256": "a29dfdc4f5996414b999a03664a95d79fed80e974e885de2b3f1b8e24b48d49d"
+    }
+  ],
+  "overhead_controls": [
+    {
+      "trial": "1-ordinary",
+      "measured_frames": 210,
+      "median_solver_ms": 17.502098,
+      "p95_solver_ms": 25.294661,
+      "library_sha256": "e65e03faa037d3ab9cf848f6d29053bf14c857af78c8cbd6d38db3cde983be27"
+    },
+    {
+      "trial": "2-probe",
+      "measured_frames": 210,
+      "median_solver_ms": 17.503175,
+      "p95_solver_ms": 23.819491,
+      "library_sha256": "beb39f51d446b2f72f7c2c45ccea457c6ad0e302307189124d4ceceb2d45afd8"
+    },
+    {
+      "trial": "3-probe",
+      "measured_frames": 210,
+      "median_solver_ms": 17.585010500000003,
+      "p95_solver_ms": 24.721619,
+      "library_sha256": "beb39f51d446b2f72f7c2c45ccea457c6ad0e302307189124d4ceceb2d45afd8"
+    },
+    {
+      "trial": "4-ordinary",
+      "measured_frames": 210,
+      "median_solver_ms": 17.9698375,
+      "p95_solver_ms": 25.691982,
+      "library_sha256": "e65e03faa037d3ab9cf848f6d29053bf14c857af78c8cbd6d38db3cde983be27"
+    }
+  ],
+  "forcing_control": {
+    "library_sha256": "beb39f51d446b2f72f7c2c45ccea457c6ad0e302307189124d4ceceb2d45afd8",
+    "drive_sha256": "9e3351d0f6fe1dfc8593e4bc263a82d9c6e04059951e6a688bed4161b0f6c6e2",
+    "final_energies_j": [
+      0.00836916717531044,
+      0.001193143701253638,
+      3.6760257124727826e-06
+    ],
+    "differences_j": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "iteration_check": [
+      {
+        "nu": 1e-06,
+        "steps": 12000,
+        "max_viscosity_iterations": 0,
+        "max_pressure_iterations": 14,
+        "max_divergence_iterations": 1
+      },
+      {
+        "nu": 0.0001,
+        "steps": 12000,
+        "max_viscosity_iterations": 0,
+        "max_pressure_iterations": 14,
+        "max_divergence_iterations": 1
+      },
+      {
+        "nu": 0.01,
+        "steps": 12000,
+        "max_viscosity_iterations": 9,
+        "max_pressure_iterations": 14,
+        "max_divergence_iterations": 1
+      }
+    ]
+  }
+}
