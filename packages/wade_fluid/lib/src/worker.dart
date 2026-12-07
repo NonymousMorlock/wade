@@ -18,6 +18,7 @@ class FluidWorker {
     this.tracePath,
     this.coveredAudioCatchUp = false,
     this.nativeAudioWakeDelays = const {},
+    this.addWakeDelaysToWait = false,
     this.audioLookbehindMicros = 80000,
     this.execution = FluidExecution.isolate,
   });
@@ -33,8 +34,11 @@ class FluidWorker {
   final bool coveredAudioCatchUp;
 
   /// Probe only. Delay the first wake for each one-based physical batch
-  /// until this many microseconds after its scheduled start, once per world.
+  /// by the given microseconds from its scheduled start, once per world.
   final Map<int, int> nativeAudioWakeDelays;
+
+  /// Add probe delays to the ordinary timer wait, preserving inherited debt.
+  final bool addWakeDelaysToWait;
   final int audioLookbehindMicros;
   final FluidExecution execution;
   final _events = StreamController<FluidSnapshot>.broadcast(sync: true);
@@ -80,6 +84,7 @@ class FluidWorker {
         tracePath ?? '',
         coveredAudioCatchUp,
         Map<int, int>.of(nativeAudioWakeDelays),
+        addWakeDelaysToWait,
       ],
       onError: _port.sendPort,
       onExit: _port.sendPort,
@@ -266,6 +271,7 @@ void _entry(List<Object> arguments) {
   final path = arguments[5] as String;
   final catchUp = arguments[6] as bool;
   final wakeDelays = arguments[7] as Map<int, int>;
+  final additive = arguments[8] as bool;
   final trace = path.isEmpty
       ? null
       : _BatchTrace(path, inputs: catchUp || wakeDelays.isNotEmpty);
@@ -309,11 +315,11 @@ void _entry(List<Object> arguments) {
     final injection = useNativeAudio && lastDelayedFrame != next
         ? wakeDelays[next] ?? 0
         : 0;
+    final wait = begin - armed;
     final delay = Duration(
-      microseconds: (begin + injection - armed).clamp(
-        0,
-        quantumMicros + 1 + injection,
-      ),
+      microseconds: additive
+          ? wait.clamp(0, quantumMicros + 1) + injection
+          : (wait + injection).clamp(0, quantumMicros + 1 + injection),
     );
     timer = Timer(delay, () {
       if (!alive || !running) return;

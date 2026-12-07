@@ -7,6 +7,7 @@ class FluidWorker {
     this.tracePath,
     this.coveredAudioCatchUp = false,
     this.nativeAudioWakeDelays = const {},
+    this.addWakeDelaysToWait = false,
     this.audioLookbehindMicros = 80000,
     this.execution = FluidExecution.isolate,
   });
@@ -17,6 +18,9 @@ class FluidWorker {
   final String? tracePath;
   final bool coveredAudioCatchUp;
   final Map<int, int> nativeAudioWakeDelays;
+
+  /// Add probe delays to the ordinary timer wait, preserving inherited debt.
+  final bool addWakeDelaysToWait;
   final int audioLookbehindMicros;
   final FluidExecution execution;
 

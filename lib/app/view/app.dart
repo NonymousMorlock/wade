@@ -17,6 +17,9 @@ class const App({
 
   /// Optional probe worker. This app owns and closes it with its state.
   final FluidWorker? worker,
+
+  /// Optional input selected by a profiling run at startup.
+  final ({AudioSourceKind kind, String selection})? initialAudio,
 }) extends StatefulWidget {
   @override
   State<App> createState() => _AppState();
@@ -87,6 +90,18 @@ class _AppState extends State<App> {
     await Scene.preload();
     if (!mounted) return;
     await _experiment.initialize();
+    if (!mounted) return;
+    final initial = widget.initialAudio;
+    if (initial != null) {
+      final device = initial.kind == AudioSourceKind.microphone
+          ? _audio.devices().singleWhere((d) => d.name == initial.selection)
+          : null;
+      await _selectSource(
+        initial.kind,
+        path: initial.selection,
+        deviceID: device?.id ?? -1,
+      );
+    }
     if (mounted) debugPrint('Wade fluid: scene and native worker ready.');
   }
 

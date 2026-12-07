@@ -45,6 +45,13 @@ class IntegrationMetrics {
     final now = Timeline.now;
     ++_ticks;
     if (snapshot != null) {
+      if (const bool.fromEnvironment('WADE_TRACE_SCENE')) {
+        debugPrintSynchronously(
+          'WADE_SCENE_TICK $now,${snapshot.workerBatches},'
+          '${snapshot.sampleMicros},${snapshot.driveCallbackMicros},'
+          '${snapshot.driveEpoch}',
+        );
+      }
       final previous = _lastCounter;
       if (previous != null &&
           (snapshot.step < previous.step ||
