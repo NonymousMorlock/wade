@@ -287,3 +287,8 @@ For the two- versus four-thread comparison, `probe_team_size.py` checks the
 observed teams and replays the same batches with the ordinary bridge.
 The [team-size study](TEAM_SIZE_RESULTS.md) includes the controlled load,
 snapshot and iteration checks, timings, and reproduction commands.
+
+The [sustained default-worker profile](DEFAULT_PROFILE_RESULTS.md) measures
+playback and loopback capture with the ordinary four-thread solver. Its
+assessment checks headroom, deadline debt, covered input and skipped audio
+time using the app's window reports.
