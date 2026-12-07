@@ -81,6 +81,11 @@ and particle snapshot. The slowest music and loopback batches took 214 and
 about half the extra time in both cases.
 See the [solver phase measurements](tools/audio_probe/SOLVER_PHASE_RESULTS.md).
 
+Individual Linux thread counters found at least 59 ms of runnable delay
+in a 131 ms music batch and 40 ms in a 123 ms loopback batch. Replaying
+the same input with a competing task showed how the fourth worker's CPU
+placement affects that delay. See the [member scheduling results](tools/audio_probe/MEMBER_SCHEDULING_RESULTS.md).
+
 See the [native package](packages/wade_fluid/README.md) for the ABI, ownership,
 build requirements, verification commands, and current platform limits.
 Integration measurements and saved captures are described in

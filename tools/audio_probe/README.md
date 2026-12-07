@@ -277,3 +277,8 @@ For per-step pressure, divergence and viscosity counts, build the separate
 Linux phase probe. It records parallel barrier time, peer completion times,
 replayable forcing and snapshot hashes. Build, replay and assessment commands
 are in the [solver phase measurements](SOLVER_PHASE_RESULTS.md).
+
+For per-member scheduling measurements, build `wade_member_probe` and use
+the same profile entry point and fixture routes. The controlled replay
+compares two logical CPU placements on the same physical core. The commands
+and results are in the [member scheduling study](MEMBER_SCHEDULING_RESULTS.md).
