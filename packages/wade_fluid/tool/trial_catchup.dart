@@ -65,7 +65,9 @@ Future<void> main(List<String> args) async {
   }
 
   final frames = File('${root.path}/frames.csv').openWrite()
-    ..writeln('frame,step,energy,compression,drive,missing,resyncs,retained');
+    ..writeln(
+      'frame,step,energy,compression,drive,missing,resyncs,retained,skipped_us',
+    );
   final particles = File('${root.path}/particles.bin').openWrite();
   final done = Completer<void>();
   var lastFrame = 0;
@@ -89,6 +91,7 @@ Future<void> main(List<String> args) async {
           s.missingDriveSteps,
           s.driveClockResyncs,
           s.retainedLateBatches,
+          s.driveClockSkippedMicros,
         ].join(','),
       );
       if (lastFrame == 325 || lastFrame == 400) {
@@ -110,7 +113,13 @@ Future<void> main(List<String> args) async {
   Timer? pulse;
   try {
     await worker.start('$lib/libwade_fluid.so');
-    await worker.configure(const FluidSettings(drive: FluidDrive.nativeAudio));
+    // The explicit worker timing must take precedence over a source default.
+    await worker.configure(
+      const FluidSettings(
+        drive: FluidDrive.nativeAudio,
+        audioLookbehindMicros: 60000,
+      ),
+    );
     newEpoch(Timeline.now - (expiry ? 900000 : 300000));
     produce();
     pulse = Timer.periodic(const Duration(milliseconds: 5), (_) {

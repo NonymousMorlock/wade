@@ -67,6 +67,7 @@ Future<void> main(List<String> arguments) async {
     await Future<void>.delayed(const Duration(milliseconds: 120));
     require(latest!.missingDriveSteps > missing, 'Underruns are not counted');
     if (arguments.contains('--forced-stall')) {
+      final skippedBeforeStall = latest!.driveClockSkippedMicros;
       stdout.writeln('WADE_WORKER_STALL_READY');
       await Future<void>.delayed(const Duration(milliseconds: 600));
       require(
@@ -76,6 +77,10 @@ Future<void> main(List<String> arguments) async {
       require(
         latest!.debtMs < 120,
         'Audio clock did not recover after forced stall',
+      );
+      require(
+        latest!.driveClockSkippedMicros - skippedBeforeStall > 120000,
+        'Forced rebase did not report skipped input time',
       );
     }
     var accepted = 0;
@@ -107,6 +112,19 @@ Future<void> main(List<String> arguments) async {
       latest!.step == 0 && latest!.driveAcceleration == 0,
       'Reset reused audio forcing or physical state',
     );
+    require(latest!.driveClockSkippedMicros == 0, 'Reset kept skipped time');
+    require(latest!.audioLookbehindMicros == 80000, 'Wrong default history');
+    await worker.configure(
+      const FluidSettings(
+        drive: FluidDrive.audio,
+        audioLookbehindMicros: 60000,
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    require(latest!.audioLookbehindMicros == 60000, 'Ignored source history');
+    await worker.configure(const FluidSettings(drive: FluidDrive.audio));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    require(latest!.audioLookbehindMicros == 80000, 'Reused previous history');
     require(errors.isEmpty, 'Worker errors: $errors');
     stdout.writeln(
       jsonEncode({

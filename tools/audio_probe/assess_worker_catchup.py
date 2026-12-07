@@ -117,11 +117,12 @@ def verify_fixture(root, rows, libs, dest):
     epoch = history = None
     forces, counts = [], []
     counters = {}
-    missing = resyncs = retained = 0
+    missing = resyncs = retained = skipped_us = 0
     for r in rows:
         count = r["steps"]
         if not count:
             resyncs += 1
+            skipped_us += r["done_us"] - r["begin_us"]
             continue
         if not r["epoch"] or r["missing"]:
             raise ValueError("Unexpected incomplete accepted fixture interval")
@@ -140,7 +141,7 @@ def verify_fixture(root, rows, libs, dest):
         counts.append(count)
         missing += r["missing"]
         retained += r["woke_us"] - r["begin_us"] > 120000
-        counters[r["frame"]] = (missing, resyncs, retained)
+        counters[r["frame"]] = (missing, resyncs, retained, skipped_us)
 
     fluid = C.CDLL(str((libs / "libwade_fluid.so").resolve()))
     fluid.wade_create.argtypes = [C.c_double] * 3
@@ -168,6 +169,7 @@ def verify_fixture(root, rows, libs, dest):
                 or int(s["step"]) != steps(frame)
                 or counters[frame][:2] != (int(s["missing"]), int(s["resyncs"]))
                 or ("retained" in s and int(s["retained"]) != counters[frame][2])
+                or ("skipped_us" in s and int(s["skipped_us"]) != counters[frame][3])
                 or hashlib.sha256(record).hexdigest() != hashes[frame - 1][1]
             ):
                 raise ValueError(f"Worker snapshot or accounting differs at {frame}")
