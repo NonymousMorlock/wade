@@ -63,6 +63,7 @@ class FluidSnapshot {
     this.driveAcceleration = 0,
     this.driveTimeMicros = 0,
     this.driveClockResyncs = 0,
+    this.driveClockSkippedMicros = 0,
     this.coveredAudioCatchUp = false,
     this.retainedLateBatches = 0,
     this.missingDriveSteps = 0,
@@ -94,6 +95,9 @@ class FluidSnapshot {
   final int driveSourceFrame;
   final int driveEpoch;
   final int driveClockResyncs;
+
+  /// Input time skipped by late-wake rebases since the last world reset.
+  final int driveClockSkippedMicros;
   final bool coveredAudioCatchUp;
 
   /// Fully covered batches completed after wakes over 120 ms late since reset.

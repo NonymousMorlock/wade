@@ -194,6 +194,8 @@ class AudioInput {
         'transport': 'native',
         'epoch': stats.epoch,
         'frames': stats.frames,
+        if (kind == AudioSourceKind.music)
+          'playhead_us': position.inMicroseconds,
         'callbacks': stats.callbacks,
         'resyncs': stats.resyncs,
         'invalid_packets': stats.invalid,

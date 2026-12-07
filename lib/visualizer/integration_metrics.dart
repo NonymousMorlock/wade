@@ -115,6 +115,7 @@ class IntegrationMetrics {
           'drive_acceleration_m_s2': snapshot?.driveAcceleration,
           'missing_drive_steps': snapshot?.missingDriveSteps,
           'drive_clock_resyncs': snapshot?.driveClockResyncs,
+          'drive_clock_skipped_us': snapshot?.driveClockSkippedMicros,
           'covered_audio_catch_up': snapshot?.coveredAudioCatchUp,
           'retained_late_batches': snapshot?.retainedLateBatches,
           'native_delivery_to_scene_max_ms': _percentile(_callbackAge, 1),
