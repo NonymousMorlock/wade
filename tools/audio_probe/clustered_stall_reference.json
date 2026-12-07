@@ -1,0 +1,1043 @@
+{
+  "window_us": 1500000,
+  "identity": {
+    "binaries": {
+      "wade": "7792fec0c4d3bfb7051d323d222dc20e784d85fedc52b6fcd252ebe502c5a768",
+      "libwade_audio.so": "a4bebd52921b3e907519899c725f91dcd0f0158db7d7432291a2eb35cc4afb67",
+      "libwade_fluid.so": "e65e03faa037d3ab9cf848f6d29053bf14c857af78c8cbd6d38db3cde983be27",
+      "libflutter_linux_gtk.so": "b322c8637551809531f1f6742d1c9ef19f0e44d0d3ce2ae094b80f08aa28a7b0",
+      "libfile_selector_linux_plugin.so": "3f6d405abd72273c37ab6e5f8b4977464b5175f1665f00faad081209803decf7",
+      "libdartjni.so": "ff6fc03d67c0d472793b53483cd929120b79ae3ed6bb94296a776accbd9b4a7f",
+      "libflutter_recorder_plugin.so": "787a8282e20526fa49be120b788e259819bef1fd0d6ea96d8c8c8bbb2ab110fb",
+      "libfr_speexdsp.so": "bb436ba02a2cfbb9cf10b60e733c55a6a395a20dafdbf30d35a5a54f677b0d7d",
+      "libflutter_soloud_plugin.so": "8d784e9bec68b4c582030bfd7a472d9247b7a7c154a490522898b389ee2f7d5c",
+      "libapp.so": "764553954a67fa707cbe6349c1448a69872bb1953bee42991c1bebbb62cfdddf"
+    },
+    "sources": {
+      "lib/app/app.dart": "49dfaf053a2a0cda8b933277ecfbcddae996c263b79514269371eeffd62f2010",
+      "lib/app/view/app.dart": "920f5ad3a4bf296ee0982268c216c3d3badd8d3199d1fbf3f91865125237bcc1",
+      "lib/audio/audio_input.dart": "6c5de00535245daed66f05512c1fb2caa19ef7ada156648b10e6062916f73b98",
+      "lib/audio/pcm_shaker.dart": "a1ec248c9931ef1db8bbd2659f27960a218af2dd8dbcf912e42b1c70efb41f60",
+      "lib/bootstrap.dart": "6ab343fc17f65b58d2bb24036adfaaee72b0e9d4626453298ce3a58d0ac330e1",
+      "lib/l10n/arb/app_en.arb": "1ce9e615b6ba0b20decd3216263bd37c2e80113a338bd559adc5efd1b635c141",
+      "lib/l10n/arb/app_es.arb": "30ce5390a37b49f1a5168c509eba771c7908adeb924100fcb5d3b75ac3963ef6",
+      "lib/l10n/gen/app_localizations.dart": "6099851184163ffcfdfb72b4d8db6829b0b82dfa6aaf693093f69c87d223a85c",
+      "lib/l10n/gen/app_localizations_en.dart": "31fbba1884cd184128f41067d9781ec2905f51de7f0c8d3dcac321d1f4b0dfa7",
+      "lib/l10n/gen/app_localizations_es.dart": "2332f4d41a0801680ab834e918077d3f87dfd4c11b63c5e63eea71afd72a4000",
+      "lib/l10n/l10n.dart": "090a6ae26e8a4e113641ed04c0c6826b9733edfc93afdd0eaa63f79e9509e72e",
+      "lib/main_development.dart": "79a06053e636e763783e97445fc1866a9c8f3fc3d5a38eab64e0edf6327423a3",
+      "lib/main_production.dart": "79a06053e636e763783e97445fc1866a9c8f3fc3d5a38eab64e0edf6327423a3",
+      "lib/main_staging.dart": "79a06053e636e763783e97445fc1866a9c8f3fc3d5a38eab64e0edf6327423a3",
+      "lib/simulation/experiment_cubit.dart": "8fbe6edfa3d8cef6853ee3fa82a2bc49e9ab0cbe2930a5dd9db3c3539d438dab",
+      "lib/visualizer/fluid_scene.dart": "6291c5e24adf2b21be94f072f7908acc6d688a9fb43d1d6f08edefcfcc2ae85e",
+      "lib/visualizer/integration_metrics.dart": "45fb07ef194e4220b3f76643a4f40f0ebb1256c8b7cf365049e28d70549dddaa",
+      "linux/CMakeLists.txt": "1b85ec16c6daeb602084f4710a243d4d89647c6a5109b16e99a924b977d5e47a",
+      "linux/runner/my_application.cc": "5ea3e702a2e80190fd69212c3f277c1189eb244bedc5c51f2efa907e488206a8",
+      "native/audio/audio.cpp": "eb01447f04e508ea16f4b60549b2310d0d2069b3cc3548e13586d07130650e6a",
+      "native/audio/audio.h": "7d65daf302830c3ff74cee9346175eb633464ac887ae32b632d02c15291fd5d9",
+      "packages/wade_fluid/lib/src/bindings.dart": "d2a1ddbe40884063fe719b5dd4eed51436d15dd943cc0a10df51a269b9a6cfde",
+      "packages/wade_fluid/lib/src/drive.dart": "60d77540eb5f69653df04d27b5e3fcfad7a4ce9d666063d991fd99ba5d2f9047",
+      "packages/wade_fluid/lib/src/model.dart": "f09b3762f4f2fb23cac51b7587e7e2ac4740dfc8262142b33010f61855d6c873",
+      "packages/wade_fluid/lib/src/native_audio.dart": "fa54d77d786e5d2eee1c9f23c2f23a505e8815963eb12d774806197f29d392cf",
+      "packages/wade_fluid/lib/src/native_audio_stub.dart": "a1f02c99e00f61970a04ba5180a72a48c9d67ebda32563789fb3e7957fa7b34e",
+      "packages/wade_fluid/lib/src/worker.dart": "ac7063b2d7f9105a3805b8e3671829679d53ecce4dc12c387fabd7e5e9fc8f74",
+      "packages/wade_fluid/lib/src/worker_stub.dart": "3d5a56cde975b7b7ebaa76fd040467ee89c65550a70d163e55d4450d909610b1",
+      "packages/wade_fluid/lib/wade_fluid.dart": "1ae80e98bebf3ae05ba3388adc2c6dc5a10d3b2954a2ad739e92e7d0923b85ec",
+      "packages/wade_fluid/native/bridge.cpp": "5ef6e90ae64ffa94f0f1defa1e33e82760e47d5dca004ce9f3cfc60930361abd",
+      "packages/wade_fluid/native/exports.map": "1f7943019a4564f6e0155626a49097f08fbd2664fe10b12ab5c10987d2fbc9cc",
+      "packages/wade_fluid/native/owner.h": "b29ea0116881bf1d72e96939bead0ad8e372f0eb8ad965424cfc24d6b99866bf",
+      "packages/wade_fluid/native/runtime_config.h.in": "11beb692fab9f6cd78f1e449433f7fa574e1ec1dcb184d6d00e624eda2d8c6c7",
+      "packages/wade_fluid/native/wade_fluid.h": "86154196a545f052b383341dbba1e4366a1f5a33686e072334a84d427b2843aa",
+      "packages/wade_fluid/native/world.h": "92d3d75ab9a65365c6a2740702452ac69913ea566bcb4c43600e0d58c558a041",
+      "pubspec.lock": "6d359abd4d548cf40ee6fffdb2cc7abfc0189aeba9f69f1347f3b34169148351",
+      "pubspec.yaml": "118fa39d657f33d6db19c58425498dfe0474d1a306a5c73caa1f1ccd8ab97b18",
+      "tools/audio_probe/profile_scheduling.dart": "f2f180c99d9f1d45d722468c8312fde8ef822e648722654297462f2049a14780",
+      "tools/fluid_probe/runtime_profile.json": "89b8b8b9355f58e92f6d7c8888d174645d41d22cd8686f2d0be4b4e545efd05c",
+      "tools/fluid_probe/target.cmake": "52e021d59c085c02099c0c197c978f93621a1fe03dd5ef8134da8dd9225333ee",
+      "tools/fluid_probe/attach.cmake": "65c94bae8c43df4a4726e438d9b7d1f7d3e0aa2f7a5d640a03265153427c7621",
+      "tools/fluid_probe/patches/0001-stabilize-adhesion-kernel.patch": "7bb9fef7fb0e593be668fb7642be16123c3ac928633b32642e142f9385c5f700",
+      "tools/fluid_probe/solver.lock.json": "1ce7b56511ca13abbacc0ea1ee32695e03a9094851a365bbaea634b157f47bac"
+    },
+    "fixture": "625e0a9afe8847e00303691e7b007d369dd90a24e83072b69726ce3616ea558b",
+    "cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "runs": {
+    "music-reset-1": {
+      "pairs": [
+        {
+          "start_us": 188858001612,
+          "injections": [
+            {
+              "frame": 101,
+              "requested_us": 138000,
+              "actual_added_wait_us": 138474,
+              "wake_late_us": 138474,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            },
+            {
+              "frame": 105,
+              "requested_us": 138000,
+              "actual_added_wait_us": 138650,
+              "wake_late_us": 138650,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            }
+          ],
+          "rebases": 2,
+          "skipped_us": 277125,
+          "retained_late_batches": 0,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 0,
+          "recovery_from_start_us": 433637,
+          "recovery_after_second_wake_us": 23178,
+          "recovered_frame": 105,
+          "recovered_scene_frame": 105,
+          "recovered_scene_from_start_us": 467704,
+          "scene": {
+            "above_us": {
+              "100000": 1370368,
+              "150000": 244372,
+              "250000": 44372
+            },
+            "peak_held_age_us": 277447,
+            "repeated_tick_intervals": 9,
+            "longest_held_snapshot_us": 200579,
+            "fresh_snapshots": 35,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 108695
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 672636,
+              "150000": 44307,
+              "250000": 0
+            },
+            "peak_held_age_us": 194307,
+            "repeated_tick_intervals": 9,
+            "longest_held_snapshot_us": 117221,
+            "fresh_snapshots": 37,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 130012
+          }
+        },
+        {
+          "start_us": 188863278737,
+          "injections": [
+            {
+              "frame": 251,
+              "requested_us": 138000,
+              "actual_added_wait_us": 138354,
+              "wake_late_us": 138354,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            },
+            {
+              "frame": 254,
+              "requested_us": 213000,
+              "actual_added_wait_us": 212967,
+              "wake_late_us": 212967,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            }
+          ],
+          "rebases": 2,
+          "skipped_us": 351323,
+          "retained_late_batches": 0,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 0,
+          "recovery_from_start_us": 473232,
+          "recovery_after_second_wake_us": 21910,
+          "recovered_frame": 254,
+          "recovered_scene_frame": 254,
+          "recovered_scene_from_start_us": 490587,
+          "scene": {
+            "above_us": {
+              "100000": 835998,
+              "150000": 293072,
+              "250000": 93072
+            },
+            "peak_held_age_us": 329312,
+            "repeated_tick_intervals": 10,
+            "longest_held_snapshot_us": 234042,
+            "fresh_snapshots": 35,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 96147
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 1377267,
+              "150000": 0,
+              "250000": 0
+            },
+            "peak_held_age_us": 136965,
+            "repeated_tick_intervals": 0,
+            "longest_held_snapshot_us": 34953,
+            "fresh_snapshots": 45,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 104026
+          }
+        }
+      ],
+      "trace_sha256": "0498d0f6d7d94bdf9dbd1c2af7d8cccc12f2b735592f81fc94b4103975d5825b",
+      "log_sha256": "ce19de08b6764115c75895c0f2c47509f74f52883ce3553a7b365db3584298b6",
+      "screenshot_sha256": "1c6c07fe818631eccf7923d4fabc6b8fb0ba61b04f938042d693c443aa7f8c83"
+    },
+    "music-covered-1": {
+      "pairs": [
+        {
+          "start_us": 188879487682,
+          "injections": [
+            {
+              "frame": 101,
+              "requested_us": 138000,
+              "actual_added_wait_us": 138361,
+              "wake_late_us": 199842,
+              "inherited_at_arm_us": 61481,
+              "decision": "retain"
+            },
+            {
+              "frame": 105,
+              "requested_us": 138000,
+              "actual_added_wait_us": 138562,
+              "wake_late_us": 293600,
+              "inherited_at_arm_us": 155038,
+              "decision": "rebase"
+            }
+          ],
+          "rebases": 1,
+          "skipped_us": 293601,
+          "retained_late_batches": 4,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 187836,
+          "recovery_from_start_us": 388023,
+          "recovery_after_second_wake_us": 22570,
+          "recovered_frame": 105,
+          "recovered_scene_frame": 105,
+          "recovered_scene_from_start_us": 403532,
+          "scene": {
+            "above_us": {
+              "100000": 834944,
+              "150000": 403532,
+              "250000": 275277
+            },
+            "peak_held_age_us": 401513,
+            "repeated_tick_intervals": 8,
+            "longest_held_snapshot_us": 168108,
+            "fresh_snapshots": 37,
+            "fresh_above_150ms": 4,
+            "peak_fresh_age_us": 278642
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 1382366,
+              "150000": 243653,
+              "250000": 11550
+            },
+            "peak_held_age_us": 261550,
+            "repeated_tick_intervals": 7,
+            "longest_held_snapshot_us": 149780,
+            "fresh_snapshots": 37,
+            "fresh_above_150ms": 4,
+            "peak_fresh_age_us": 186973
+          }
+        },
+        {
+          "start_us": 188884719802,
+          "injections": [
+            {
+              "frame": 251,
+              "requested_us": 138000,
+              "actual_added_wait_us": 137267,
+              "wake_late_us": 137267,
+              "inherited_at_arm_us": 0,
+              "decision": "retain"
+            },
+            {
+              "frame": 254,
+              "requested_us": 213000,
+              "actual_added_wait_us": 213622,
+              "wake_late_us": 315285,
+              "inherited_at_arm_us": 101663,
+              "decision": "rebase"
+            }
+          ],
+          "rebases": 1,
+          "skipped_us": 315286,
+          "retained_late_batches": 2,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 125647,
+          "recovery_from_start_us": 436396,
+          "recovery_after_second_wake_us": 21111,
+          "recovered_frame": 254,
+          "recovered_scene_frame": 254,
+          "recovered_scene_from_start_us": 470411,
+          "scene": {
+            "above_us": {
+              "100000": 1345306,
+              "150000": 398653,
+              "250000": 223796
+            },
+            "peak_held_age_us": 441688,
+            "repeated_tick_intervals": 11,
+            "longest_held_snapshot_us": 233894,
+            "fresh_snapshots": 34,
+            "fresh_above_150ms": 2,
+            "peak_fresh_age_us": 207794
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 897116,
+              "150000": 0,
+              "250000": 0
+            },
+            "peak_held_age_us": 144771,
+            "repeated_tick_intervals": 3,
+            "longest_held_snapshot_us": 66925,
+            "fresh_snapshots": 42,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 112710
+          }
+        }
+      ],
+      "trace_sha256": "f9ab3029814364f3528a47179bcd23859eb96d2f351a3df4f44402a2a08ea341",
+      "log_sha256": "dfbcbf535cb4418895575fe0b4f0a21b3f75039deafa1f7cac3b64671385dcae",
+      "screenshot_sha256": "515d7cee5c6a1c3ca08e526e045fca20c31bafe97680023703f818c60b251387"
+    },
+    "music-reset-2": {
+      "pairs": [
+        {
+          "start_us": 188922272427,
+          "injections": [
+            {
+              "frame": 101,
+              "requested_us": 138000,
+              "actual_added_wait_us": 137738,
+              "wake_late_us": 137738,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            },
+            {
+              "frame": 105,
+              "requested_us": 138000,
+              "actual_added_wait_us": 137585,
+              "wake_late_us": 137585,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            }
+          ],
+          "rebases": 2,
+          "skipped_us": 275324,
+          "retained_late_batches": 0,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 0,
+          "recovery_from_start_us": 430071,
+          "recovery_after_second_wake_us": 21414,
+          "recovered_frame": 105,
+          "recovered_scene_frame": 105,
+          "recovered_scene_from_start_us": 448466,
+          "scene": {
+            "above_us": {
+              "100000": 916177,
+              "150000": 216195,
+              "250000": 16195
+            },
+            "peak_held_age_us": 264212,
+            "repeated_tick_intervals": 8,
+            "longest_held_snapshot_us": 169563,
+            "fresh_snapshots": 37,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 95141
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 1333678,
+              "150000": 144236,
+              "250000": 0
+            },
+            "peak_held_age_us": 199593,
+            "repeated_tick_intervals": 2,
+            "longest_held_snapshot_us": 84610,
+            "fresh_snapshots": 41,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 133677
+          }
+        },
+        {
+          "start_us": 188927547751,
+          "injections": [
+            {
+              "frame": 251,
+              "requested_us": 138000,
+              "actual_added_wait_us": 137339,
+              "wake_late_us": 137339,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            },
+            {
+              "frame": 254,
+              "requested_us": 213000,
+              "actual_added_wait_us": 213999,
+              "wake_late_us": 213999,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            }
+          ],
+          "rebases": 2,
+          "skipped_us": 351340,
+          "retained_late_batches": 0,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 0,
+          "recovery_from_start_us": 472663,
+          "recovery_after_second_wake_us": 21324,
+          "recovered_frame": 254,
+          "recovered_scene_frame": 254,
+          "recovered_scene_from_start_us": 506908,
+          "scene": {
+            "above_us": {
+              "100000": 1367196,
+              "150000": 296224,
+              "250000": 97776
+            },
+            "peak_held_age_us": 347776,
+            "repeated_tick_intervals": 11,
+            "longest_held_snapshot_us": 266533,
+            "fresh_snapshots": 34,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 106747
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 819084,
+              "150000": 0,
+              "250000": 0
+            },
+            "peak_held_age_us": 123921,
+            "repeated_tick_intervals": 0,
+            "longest_held_snapshot_us": 36937,
+            "fresh_snapshots": 45,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 90340
+          }
+        }
+      ],
+      "trace_sha256": "33023b73cbd1048e4588b079b6029f15f9b1201b36ba75ce0fa95ea3c317b1e7",
+      "log_sha256": "b9ef203d6dda391308b42fbd7eb6126b7b42e79aacb450feeab2377ec4585e43",
+      "screenshot_sha256": "4ee24cbbd1a8d0f1ffa60b36ffca4fa9e730d693b0b9a0fcd763d1181a21d736"
+    },
+    "music-covered-2": {
+      "pairs": [
+        {
+          "start_us": 188900812411,
+          "injections": [
+            {
+              "frame": 101,
+              "requested_us": 138000,
+              "actual_added_wait_us": 137677,
+              "wake_late_us": 137677,
+              "inherited_at_arm_us": 0,
+              "decision": "retain"
+            },
+            {
+              "frame": 105,
+              "requested_us": 138000,
+              "actual_added_wait_us": 138611,
+              "wake_late_us": 228361,
+              "inherited_at_arm_us": 89750,
+              "decision": "retain"
+            }
+          ],
+          "rebases": 0,
+          "skipped_us": 0,
+          "retained_late_batches": 14,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 217368,
+          "recovery_from_start_us": 995994,
+          "recovery_after_second_wake_us": 634299,
+          "recovered_frame": 130,
+          "recovered_scene_frame": 130,
+          "recovered_scene_from_start_us": 1028390,
+          "scene": {
+            "above_us": {
+              "100000": 1493584,
+              "150000": 833025,
+              "250000": 323131
+            },
+            "peak_held_age_us": 368311,
+            "repeated_tick_intervals": 8,
+            "longest_held_snapshot_us": 166838,
+            "fresh_snapshots": 37,
+            "fresh_above_150ms": 15,
+            "peak_fresh_age_us": 303838
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 1485088,
+              "150000": 38939,
+              "250000": 0
+            },
+            "peak_held_age_us": 171439,
+            "repeated_tick_intervals": 0,
+            "longest_held_snapshot_us": 71567,
+            "fresh_snapshots": 44,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 139200
+          }
+        },
+        {
+          "start_us": 188905812411,
+          "injections": [
+            {
+              "frame": 251,
+              "requested_us": 138000,
+              "actual_added_wait_us": 137667,
+              "wake_late_us": 137667,
+              "inherited_at_arm_us": 0,
+              "decision": "retain"
+            },
+            {
+              "frame": 254,
+              "requested_us": 213000,
+              "actual_added_wait_us": 213593,
+              "wake_late_us": 321724,
+              "inherited_at_arm_us": 108131,
+              "decision": "rebase"
+            }
+          ],
+          "rebases": 1,
+          "skipped_us": 321725,
+          "retained_late_batches": 2,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 126378,
+          "recovery_from_start_us": 443220,
+          "recovery_after_second_wake_us": 21496,
+          "recovered_frame": 254,
+          "recovered_scene_frame": 254,
+          "recovered_scene_from_start_us": 460997,
+          "scene": {
+            "above_us": {
+              "100000": 945473,
+              "150000": 386689,
+              "250000": 200229
+            },
+            "peak_held_age_us": 430233,
+            "repeated_tick_intervals": 10,
+            "longest_held_snapshot_us": 233402,
+            "fresh_snapshots": 35,
+            "fresh_above_150ms": 2,
+            "peak_fresh_age_us": 196831
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 1483211,
+              "150000": 221911,
+              "250000": 0
+            },
+            "peak_held_age_us": 200687,
+            "repeated_tick_intervals": 2,
+            "longest_held_snapshot_us": 80468,
+            "fresh_snapshots": 43,
+            "fresh_above_150ms": 3,
+            "peak_fresh_age_us": 166360
+          }
+        }
+      ],
+      "trace_sha256": "0208763111a52282004a1f768e77ce259d56ef39e6b4ca015184c915d63de8e0",
+      "log_sha256": "aca43f8319dc7fe6af3a5ca6c28cc0dba816dd02f15ff65b90cce948a984ad26",
+      "screenshot_sha256": "6357b055a90f25a02b5fdee942de95b732c58dd82cd2a0194a9dce1f65466a4b"
+    },
+    "microphone-reset-1": {
+      "pairs": [
+        {
+          "start_us": 188965332242,
+          "injections": [
+            {
+              "frame": 101,
+              "requested_us": 138000,
+              "actual_added_wait_us": 137882,
+              "wake_late_us": 137882,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            },
+            {
+              "frame": 105,
+              "requested_us": 138000,
+              "actual_added_wait_us": 137617,
+              "wake_late_us": 137617,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            }
+          ],
+          "rebases": 2,
+          "skipped_us": 275501,
+          "retained_late_batches": 0,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 0,
+          "recovery_from_start_us": 429623,
+          "recovery_after_second_wake_us": 20789,
+          "recovered_frame": 105,
+          "recovered_scene_frame": 105,
+          "recovered_scene_from_start_us": 442665,
+          "scene": {
+            "above_us": {
+              "100000": 358430,
+              "150000": 148753,
+              "250000": 0
+            },
+            "peak_held_age_us": 228985,
+            "repeated_tick_intervals": 9,
+            "longest_held_snapshot_us": 167495,
+            "fresh_snapshots": 36,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 81204
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 430073,
+              "150000": 8960,
+              "250000": 0
+            },
+            "peak_held_age_us": 158960,
+            "repeated_tick_intervals": 1,
+            "longest_held_snapshot_us": 82389,
+            "fresh_snapshots": 43,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 116288
+          }
+        },
+        {
+          "start_us": 188970607743,
+          "injections": [
+            {
+              "frame": 251,
+              "requested_us": 138000,
+              "actual_added_wait_us": 137334,
+              "wake_late_us": 137334,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            },
+            {
+              "frame": 254,
+              "requested_us": 213000,
+              "actual_added_wait_us": 213098,
+              "wake_late_us": 213098,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            }
+          ],
+          "rebases": 2,
+          "skipped_us": 350432,
+          "retained_late_batches": 0,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 0,
+          "recovery_from_start_us": 473244,
+          "recovery_after_second_wake_us": 22812,
+          "recovered_frame": 254,
+          "recovered_scene_frame": 254,
+          "recovered_scene_from_start_us": 503799,
+          "scene": {
+            "above_us": {
+              "100000": 906318,
+              "150000": 290572,
+              "250000": 90572
+            },
+            "peak_held_age_us": 317440,
+            "repeated_tick_intervals": 11,
+            "longest_held_snapshot_us": 236109,
+            "fresh_snapshots": 34,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 102484
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 124340,
+              "150000": 0,
+              "250000": 0
+            },
+            "peak_held_age_us": 127047,
+            "repeated_tick_intervals": 1,
+            "longest_held_snapshot_us": 68640,
+            "fresh_snapshots": 44,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 81549
+          }
+        }
+      ],
+      "trace_sha256": "36b1074a183823831cca9b1cc40c67207e24678005ba19524cc860504e8a32c0",
+      "log_sha256": "0fc997d9ea28e012b700b76549a8ced746116c345f83ba22c628aa74f0596801",
+      "screenshot_sha256": "88818c3a1970d12c68b5ae3df4cbc2039935bdb57bf6ca72374adc676ccb8301"
+    },
+    "microphone-covered-1": {
+      "pairs": [
+        {
+          "start_us": 188943960271,
+          "injections": [
+            {
+              "frame": 101,
+              "requested_us": 138000,
+              "actual_added_wait_us": 137865,
+              "wake_late_us": 137865,
+              "inherited_at_arm_us": 0,
+              "decision": "retain"
+            },
+            {
+              "frame": 105,
+              "requested_us": 138000,
+              "actual_added_wait_us": 138594,
+              "wake_late_us": 238539,
+              "inherited_at_arm_us": 99945,
+              "decision": "retain"
+            }
+          ],
+          "rebases": 0,
+          "skipped_us": 0,
+          "retained_late_batches": 13,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 226368,
+          "recovery_from_start_us": 929889,
+          "recovery_after_second_wake_us": 558016,
+          "recovered_frame": 128,
+          "recovered_scene_frame": 128,
+          "recovered_scene_from_start_us": 944522,
+          "scene": {
+            "above_us": {
+              "100000": 1048324,
+              "150000": 721600,
+              "250000": 241035
+            },
+            "peak_held_age_us": 351563,
+            "repeated_tick_intervals": 8,
+            "longest_held_snapshot_us": 169622,
+            "fresh_snapshots": 37,
+            "fresh_above_150ms": 13,
+            "peak_fresh_age_us": 319462
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 462198,
+              "150000": 69455,
+              "250000": 0
+            },
+            "peak_held_age_us": 200155,
+            "repeated_tick_intervals": 1,
+            "longest_held_snapshot_us": 97182,
+            "fresh_snapshots": 42,
+            "fresh_above_150ms": 1,
+            "peak_fresh_age_us": 157375
+          }
+        },
+        {
+          "start_us": 188948960271,
+          "injections": [
+            {
+              "frame": 251,
+              "requested_us": 138000,
+              "actual_added_wait_us": 138835,
+              "wake_late_us": 138835,
+              "inherited_at_arm_us": 0,
+              "decision": "retain"
+            },
+            {
+              "frame": 254,
+              "requested_us": 213000,
+              "actual_added_wait_us": 213981,
+              "wake_late_us": 327811,
+              "inherited_at_arm_us": 113830,
+              "decision": "rebase"
+            }
+          ],
+          "rebases": 1,
+          "skipped_us": 327812,
+          "retained_late_batches": 3,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 133264,
+          "recovery_from_start_us": 449935,
+          "recovery_after_second_wake_us": 22124,
+          "recovered_frame": 254,
+          "recovered_scene_frame": 254,
+          "recovered_scene_from_start_us": 478660,
+          "scene": {
+            "above_us": {
+              "100000": 756084,
+              "150000": 371952,
+              "250000": 190032
+            },
+            "peak_held_age_us": 436626,
+            "repeated_tick_intervals": 10,
+            "longest_held_snapshot_us": 235432,
+            "fresh_snapshots": 35,
+            "fresh_above_150ms": 3,
+            "peak_fresh_age_us": 220981
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 301810,
+              "150000": 0,
+              "250000": 0
+            },
+            "peak_held_age_us": 124090,
+            "repeated_tick_intervals": 0,
+            "longest_held_snapshot_us": 35849,
+            "fresh_snapshots": 45,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 90745
+          }
+        }
+      ],
+      "trace_sha256": "3c33959816040cae4e185cc7d509265d9a302332e8893fce87579327a34baa4e",
+      "log_sha256": "4d5a022cc3d74b3f3e416a6b0e241e44fde32e66ab084255b577e5416e80d62e",
+      "screenshot_sha256": "3a892ff850ff12f313dcf834ee3b0a3de36358f489814f56c80e03b681cb3705"
+    },
+    "microphone-reset-2": {
+      "pairs": [
+        {
+          "start_us": 188986692253,
+          "injections": [
+            {
+              "frame": 101,
+              "requested_us": 138000,
+              "actual_added_wait_us": 137844,
+              "wake_late_us": 137844,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            },
+            {
+              "frame": 105,
+              "requested_us": 138000,
+              "actual_added_wait_us": 137653,
+              "wake_late_us": 137653,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            }
+          ],
+          "rebases": 2,
+          "skipped_us": 275498,
+          "retained_late_batches": 0,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 66672,
+          "recovery_from_start_us": 433376,
+          "recovery_after_second_wake_us": 24545,
+          "recovered_frame": 105,
+          "recovered_scene_frame": 105,
+          "recovered_scene_from_start_us": 452185,
+          "scene": {
+            "above_us": {
+              "100000": 474319,
+              "150000": 170059,
+              "250000": 0
+            },
+            "peak_held_age_us": 240771,
+            "repeated_tick_intervals": 9,
+            "longest_held_snapshot_us": 166688,
+            "fresh_snapshots": 36,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 92883
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 592964,
+              "150000": 38898,
+              "250000": 0
+            },
+            "peak_held_age_us": 178706,
+            "repeated_tick_intervals": 1,
+            "longest_held_snapshot_us": 88645,
+            "fresh_snapshots": 43,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 136111
+          }
+        },
+        {
+          "start_us": 188991967751,
+          "injections": [
+            {
+              "frame": 251,
+              "requested_us": 138000,
+              "actual_added_wait_us": 138380,
+              "wake_late_us": 138380,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            },
+            {
+              "frame": 254,
+              "requested_us": 213000,
+              "actual_added_wait_us": 212943,
+              "wake_late_us": 212943,
+              "inherited_at_arm_us": 0,
+              "decision": "rebase"
+            }
+          ],
+          "rebases": 2,
+          "skipped_us": 351324,
+          "retained_late_batches": 0,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 0,
+          "recovery_from_start_us": 473999,
+          "recovery_after_second_wake_us": 22675,
+          "recovered_frame": 254,
+          "recovered_scene_frame": 254,
+          "recovered_scene_from_start_us": 509547,
+          "scene": {
+            "above_us": {
+              "100000": 859032,
+              "150000": 273779,
+              "250000": 75607
+            },
+            "peak_held_age_us": 325607,
+            "repeated_tick_intervals": 11,
+            "longest_held_snapshot_us": 266964,
+            "fresh_snapshots": 34,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 103430
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 621366,
+              "150000": 207081,
+              "250000": 0
+            },
+            "peak_held_age_us": 218751,
+            "repeated_tick_intervals": 3,
+            "longest_held_snapshot_us": 131080,
+            "fresh_snapshots": 42,
+            "fresh_above_150ms": 3,
+            "peak_fresh_age_us": 185525
+          }
+        }
+      ],
+      "trace_sha256": "0e8851a6fe4236c74274767960e518f4a4d933c3bc2ac554612edee5807a13af",
+      "log_sha256": "f695ffd9a8f10e8fb374cb4571a571aa6950b2f8a3cf08a3573ba3b1b24a3cd3",
+      "screenshot_sha256": "dc74021d19cd58770d946447c12bae83826a219aec502c0fc3910f158f2d3e05"
+    },
+    "microphone-covered-2": {
+      "pairs": [
+        {
+          "start_us": 189007361636,
+          "injections": [
+            {
+              "frame": 101,
+              "requested_us": 138000,
+              "actual_added_wait_us": 138517,
+              "wake_late_us": 138517,
+              "inherited_at_arm_us": 0,
+              "decision": "retain"
+            },
+            {
+              "frame": 105,
+              "requested_us": 138000,
+              "actual_added_wait_us": 138675,
+              "wake_late_us": 250164,
+              "inherited_at_arm_us": 111489,
+              "decision": "rebase"
+            }
+          ],
+          "rebases": 1,
+          "skipped_us": 250164,
+          "retained_late_batches": 4,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 126649,
+          "recovery_from_start_us": 406052,
+          "recovery_after_second_wake_us": 22554,
+          "recovered_frame": 105,
+          "recovered_scene_frame": 105,
+          "recovered_scene_from_start_us": 417326,
+          "scene": {
+            "above_us": {
+              "100000": 728955,
+              "150000": 311937,
+              "250000": 100649
+            },
+            "peak_held_age_us": 333845,
+            "repeated_tick_intervals": 14,
+            "longest_held_snapshot_us": 171560,
+            "fresh_snapshots": 31,
+            "fresh_above_150ms": 4,
+            "peak_fresh_age_us": 232590
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 637504,
+              "150000": 24725,
+              "250000": 0
+            },
+            "peak_held_age_us": 167618,
+            "repeated_tick_intervals": 1,
+            "longest_held_snapshot_us": 82419,
+            "fresh_snapshots": 42,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 124900
+          }
+        },
+        {
+          "start_us": 189012611800,
+          "injections": [
+            {
+              "frame": 251,
+              "requested_us": 138000,
+              "actual_added_wait_us": 138284,
+              "wake_late_us": 138284,
+              "inherited_at_arm_us": 0,
+              "decision": "retain"
+            },
+            {
+              "frame": 254,
+              "requested_us": 213000,
+              "actual_added_wait_us": 213165,
+              "wake_late_us": 320294,
+              "inherited_at_arm_us": 107129,
+              "decision": "rebase"
+            }
+          ],
+          "rebases": 1,
+          "skipped_us": 320294,
+          "retained_late_batches": 2,
+          "missing_steps": 0,
+          "peak_finish_debt_us": 125857,
+          "recovery_from_start_us": 442384,
+          "recovery_after_second_wake_us": 22090,
+          "recovered_frame": 254,
+          "recovered_scene_frame": 254,
+          "recovered_scene_from_start_us": 469160,
+          "scene": {
+            "above_us": {
+              "100000": 771324,
+              "150000": 365926,
+              "250000": 180559
+            },
+            "peak_held_age_us": 430559,
+            "repeated_tick_intervals": 11,
+            "longest_held_snapshot_us": 235818,
+            "fresh_snapshots": 33,
+            "fresh_above_150ms": 2,
+            "peak_fresh_age_us": 206106
+          },
+          "preceding_scene": {
+            "above_us": {
+              "100000": 239874,
+              "150000": 0,
+              "250000": 0
+            },
+            "peak_held_age_us": 141965,
+            "repeated_tick_intervals": 6,
+            "longest_held_snapshot_us": 68677,
+            "fresh_snapshots": 40,
+            "fresh_above_150ms": 0,
+            "peak_fresh_age_us": 109620
+          }
+        }
+      ],
+      "trace_sha256": "f8a262e73f1dc0f23f28c5b5865d479338259a58bd3f6896318f27cdcbc8e7e2",
+      "log_sha256": "f7fe8550fa1a2f3df53c041c1279ce4add67789416ef426f8884788e7da4e5f5",
+      "screenshot_sha256": "58e965a8617d983cda99098605adf6d97ed5c3926639a1a4dc2ac15945d486f0"
+    }
+  }
+}

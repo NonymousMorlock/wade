@@ -306,3 +306,8 @@ The [sustained catch-up comparison](SUSTAINED_CATCHUP_RESULTS.md) measures
 natural wake delays in playback and named loopback capture. The untraced
 worker reports how many late batches consumed covered input. The comparison
 includes skipped input time, callback age, deadline debt and headroom.
+
+The [clustered-stall comparison](CLUSTERED_STALL_RESULTS.md) applies two
+closely spaced timer holds in the running worker. It joins each Scene tick
+to the snapshot it used, including repeated ticks during a stall, to measure
+how long older input remains represented during recovery.
