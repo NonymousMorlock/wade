@@ -272,3 +272,8 @@ the normal cadence. The trace records each scheduled attempt, including clock
 rebases, and breaks down native advancement and OpenMP release on the executing
 thread. For steady-window selection and reproduction see the
 [worker stall measurements](STALL_RESULTS.md).
+
+For per-step pressure, divergence and viscosity counts, build the separate
+Linux phase probe. It records parallel barrier time, peer completion times,
+replayable forcing and snapshot hashes. Build, replay and assessment commands
+are in the [solver phase measurements](SOLVER_PHASE_RESULTS.md).

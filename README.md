@@ -75,6 +75,12 @@ preceding work. In the retained-default music and loopback microphone trials,
 solver overruns accounted for more than 92% of every measured steady clock shift.
 See the [worker stall results](tools/audio_probe/STALL_RESULTS.md).
 
+A native replay now checks each applied acceleration, solver iteration count
+and particle snapshot. The slowest music and loopback batches took 214 and
+599 ms live and 18 and 16 ms on replay. Barrier and peer waits accounted for
+about half the extra time in both cases.
+See the [solver phase measurements](tools/audio_probe/SOLVER_PHASE_RESULTS.md).
+
 See the [native package](packages/wade_fluid/README.md) for the ABI, ownership,
 build requirements, verification commands, and current platform limits.
 Integration measurements and saved captures are described in
