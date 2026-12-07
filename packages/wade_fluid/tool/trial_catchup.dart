@@ -65,7 +65,7 @@ Future<void> main(List<String> args) async {
   }
 
   final frames = File('${root.path}/frames.csv').openWrite()
-    ..writeln('frame,step,energy,compression,drive,missing,resyncs');
+    ..writeln('frame,step,energy,compression,drive,missing,resyncs,retained');
   final particles = File('${root.path}/particles.bin').openWrite();
   final done = Completer<void>();
   var lastFrame = 0;
@@ -88,6 +88,7 @@ Future<void> main(List<String> args) async {
           s.driveAcceleration,
           s.missingDriveSteps,
           s.driveClockResyncs,
+          s.retainedLateBatches,
         ].join(','),
       );
       if (lastFrame == 325 || lastFrame == 400) {

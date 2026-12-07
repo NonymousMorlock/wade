@@ -1,7 +1,7 @@
 """Regression cases for clock shifts inferred from quantized PCM endpoints."""
 import unittest
 
-from assess_default_profile import clock_shift, deadline_debt, input_origin
+from assess_default_profile import catchup_window, clock_shift, deadline_debt, input_origin
 
 
 def endpoint(batch, bins, rebases, epoch=1):
@@ -37,3 +37,14 @@ class DefaultAccountingTest(unittest.TestCase):
         self.assertEqual(clock_shift(endpoint(90, 960, 1), endpoint(99, 1100, 2)), [120, 123])
         self.assertIsNone(clock_shift(endpoint(90, 960, 1), endpoint(99, 1100, 2, epoch=2)))
         self.assertIsNone(clock_shift(endpoint(90, 0, 1), endpoint(99, 1100, 2)))
+
+    def test_retention_uses_all_completed_batches_between_reports(self):
+        left = dict(covered_audio_catch_up=True, worker_batch=350, retained_late_batches=8)
+        right = dict(left, worker_batch=650, retained_late_batches=11,
+                     native_delivery_to_scene_max_ms=232, native_delivery_to_scene_p95_ms=107)
+        self.assertEqual(catchup_window(left, right),
+                         dict(retained_late_batches=3, delivery_p95_ms=107, delivery_max_ms=232))
+        for bad in [dict(right, retained_late_batches=7), dict(right, retained_late_batches=309),
+                    dict(right, covered_audio_catch_up=False), dict(right, native_delivery_to_scene_max_ms=106)]:
+            with self.assertRaises(ValueError):
+                catchup_window(left, bad)

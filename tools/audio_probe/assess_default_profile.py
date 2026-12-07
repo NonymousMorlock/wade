@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Assess uninterrupted default-worker profiles and bound skipped drive time from PCM bins."""
+"""Assess sustained 30 Hz worker profiles and bound skipped drive time from PCM bins."""
 import argparse
 import json
+import math
 from pathlib import Path
 
 from assess_ownership import sha, summarize
@@ -117,16 +118,21 @@ def verify_clock_control(root):
                 windows=len(reports)-1, **verify(reports[0], reports[-1]))
 
 
-def verified_runtime(root, source, expected_bridge, fixture_hash):
+def verified_runtime(root, source, expected_bridge, fixture_hash, *, catch_up=False):
     folder = root / source
     manifest = json.loads((folder / 'manifest.json').read_text())
+    args = ['--steps=0', '--execution=0', '--lookbehind-us=80000']
+    if catch_up:
+        args.append('--covered-catch-up')
+    if sorted(manifest['command'][1:]) != sorted(args):
+        raise ValueError('Unexpected scheduling policy, injected stall or batch configuration')
     env = manifest['environment']
     overrides = ('WADE_WORKER_TRACE', 'WADE_PHASE_DIR', 'OMP_THREAD_LIMIT', 'OMP_NUM_THREADS',
                  'OMP_PROC_BIND', 'OMP_PLACES', 'GOMP_CPU_AFFINITY', 'OMP_WAIT_POLICY', 'GOMP_SPINCOUNT')
     if (any(env[k] is not None for k in overrides) or (folder / 'batches.csv').exists() or
             list(folder.glob('world-*-steps.csv')) or manifest['source'] != source or
             (manifest['steps'], manifest['execution'], manifest['lookbehind_us']) != (0, 0, 80000)):
-        raise ValueError('Expected an untraced default worker')
+        raise ValueError('Expected an untraced 30 Hz worker with 80 ms lookbehind')
     binaries = {Path(p).name: digest for p, digest in manifest['binary_sha256'].items()}
     if (binaries['libwade_fluid.so'] != expected_bridge or manifest['fixture_sha256'] != fixture_hash or
             manifest['binary_sha256'][manifest['mapped_solver']] != expected_bridge or
@@ -148,9 +154,23 @@ def verified_runtime(root, source, expected_bridge, fixture_hash):
     return manifest, binaries
 
 
-def profile(root, source, expected_bridge, fixture_hash):
+def catchup_window(left, right):
+    if any(row.get('covered_audio_catch_up') is not True for row in (left, right)):
+        raise ValueError('The running worker did not report the candidate policy')
+    before, after = (row['retained_late_batches'] for row in (left, right))
+    retained = after - before
+    if not (0 <= before <= left['worker_batch'] and 0 <= retained <= right['worker_batch'] - left['worker_batch']):
+        raise ValueError('Retained-batch counter disagrees with physical batches')
+    peak = right['native_delivery_to_scene_max_ms']
+    p95 = right['native_delivery_to_scene_p95_ms']
+    if not math.isfinite(peak) or not 0 <= p95 <= peak:
+        raise ValueError('Invalid callback age distribution')
+    return dict(retained_late_batches=retained, delivery_p95_ms=p95, delivery_max_ms=peak)
+
+
+def profile(root, source, expected_bridge, fixture_hash, *, catch_up=False):
     folder = root / source
-    manifest, binaries = verified_runtime(root, source, expected_bridge, fixture_hash)
+    manifest, binaries = verified_runtime(root, source, expected_bridge, fixture_hash, catch_up=catch_up)
     summary = summarize(folder, check_worktree=False)
     reports = endpoints(folder, summary)
     first, last = reports[0], reports[-1]
@@ -169,14 +189,25 @@ def profile(root, source, expected_bridge, fixture_hash):
         steps = physical_step(right) - physical_step(left)
         if abs(row['simulation_advanced_s'] - steps * .003) > 1e-8:
             raise ValueError('Snapshot does not follow the default physical cadence')
-        windows.append(dict(seconds=row['seconds'], headroom=row['worker_headroom'],
+        window = dict(seconds=row['seconds'], headroom=row['worker_headroom'],
             rebases=row['new_worker_rebases'], missing_steps=row['new_missing_steps'], physical_steps=steps,
             sampled_peak_debt_ms=row['debt_max_ms'], cumulative_peak_debt_ms=row['worker_worst_debt_ms'],
-            clock_shift_bounds_ms=clock_shift(left, right), end_debt_bounds_ms=deadline_debt(right, origin)))
+            clock_shift_bounds_ms=clock_shift(left, right), end_debt_bounds_ms=deadline_debt(right, origin))
+        if catch_up:
+            window.update(catchup_window(left, right))
+        windows.append(window)
     metrics = {k: summary[k] for k in ('steady_wall_s', 'steady_simulated_s', 'weighted_scene_fps',
         'headroom_range', 'windows_below_20_percent', 'worker_rebases', 'steady_missing_steps',
         'caller_changes', 'delivery_age_p95_range_ms', 'max_native_resyncs', 'max_invalid_packets',
         'max_clipped_samples', 'process')}
+    if catch_up:
+        metrics.update(retained_late_batches=sum(w['retained_late_batches'] for w in windows),
+                       windows_with_retention=sum(w['retained_late_batches'] > 0 for w in windows),
+                       retained_before_steady=first['retained_late_batches'],
+                       wake_before_ms=first['worker_worst_wake_ms'],
+                       wake_through_end_ms=last['worker_worst_wake_ms'],
+                       bin_age_p95_range_ms=summary['bin_age_p95_range_ms'],
+                       delivery_max_ms=max(w['delivery_max_ms'] for w in windows))
     return dict(**metrics, windows=windows, batches=last['worker_batch'] - first['worker_batch'],
         physical_steps=physical_step(last) - physical_step(first), clock_shift_bounds_ms=clock_shift(first, last),
         missing_at_start=first['missing_drive_steps'], debt_before_ms=first['worker_worst_debt_ms'],
@@ -188,20 +219,32 @@ def profile(root, source, expected_bridge, fixture_hash):
         cleanup_sha256=sha(root / (source + '-routes.json'))), binaries, manifest
 
 
-def assess(root, controls):
+def assess(root, controls, *, catch_up=False):
     here = Path(__file__).parent
     bridge = json.loads((here / 'team_size_reference.json').read_text())['music']['trials'][0]['library_sha256']
     fixture = json.loads((here / 'member_scheduling_reference.json').read_text())['fixture_sha256']
     sources = {}
     common = None
     for source in ('music', 'microphone'):
-        sources[source], binaries, manifest = profile(root, source, bridge, fixture)
+        sources[source], binaries, manifest = profile(root, source, bridge, fixture, catch_up=catch_up)
         identity = dict(binary_sha256=binaries, source_sha256=manifest['source_sha256'], commit=manifest['base_commit'],
                         cpu=manifest['cpu'], platform=manifest['platform'], fixture_sha256=fixture,
                         available_cpus=manifest['available_cpus'])
         if common and common != identity:
             raise ValueError('Different runtime, input or CPU affinity between sources')
         common = identity
+    if catch_up:
+        control_path = here / 'default_profile_reference.json'
+        control = json.loads(control_path.read_text())
+        for key in ('cpu', 'platform', 'available_cpus', 'fixture_sha256'):
+            if common[key] != control[key]:
+                raise ValueError(f'Candidate and archived control differ in {key}')
+        candidate_libs = common['binary_sha256']
+        control_libs = control['binary_sha256']
+        if candidate_libs.keys() != control_libs.keys() or any(
+                candidate_libs[k] != control_libs[k] for k in control_libs if k != 'libapp.so'):
+            raise ValueError('Candidate and archived control use different native binaries')
+        common.update(policy='covered_250ms', control_reference_sha256=sha(control_path))
     return dict(**common, profiles=sources, trace_controls=[verify_clock_control(p) for p in controls],
                 all_windows_headroom_passed=all(p['windows_below_20_percent'] == 0 for p in sources.values()),
                 steady_clock_continuity_passed=all(p['worker_rebases'] == 0 for p in sources.values()),
@@ -213,5 +256,7 @@ if __name__ == '__main__':
     p.add_argument('root', type=Path)
     p.add_argument('output', type=Path)
     p.add_argument('--trace-controls', type=Path, nargs='+', default=[])
+    p.add_argument('--covered-catch-up', action='store_true',
+                   help='Require the opt-in policy and assess its counters against the archived control')
     a = p.parse_args()
-    a.output.write_text(json.dumps(assess(a.root, a.trace_controls), indent=2) + '\n')
+    a.output.write_text(json.dumps(assess(a.root, a.trace_controls, catch_up=a.covered_catch_up), indent=2) + '\n')
