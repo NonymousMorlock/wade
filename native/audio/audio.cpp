@@ -7,7 +7,7 @@
 #include <cstring>
 #include <dlfcn.h>
 #include <mutex>
-#ifdef WADE_AUDIO_TRACE_HISTORY
+#if defined(WADE_AUDIO_TRACE_HISTORY) || defined(WADE_AUDIO_TRACE_CAPTURE)
 #include <cinttypes>
 #include <cstdio>
 #endif
@@ -106,12 +106,18 @@ int process(const float* pcm, uint32_t frames, uint32_t channels, int64_t now) {
 }
 
 void microphone(const unsigned char* data, int length) {
-  const auto now = wade_audio_now() + offset;
+  const auto begin = wade_audio_now();
+  const auto now = begin + offset;
   if (length > 0 && length % 4 == 0)
     process(reinterpret_cast<const float*>(data), length / 4, 1, now);
   else process(nullptr, 0, 1, now);
   // flutter_recorder 2.0.8 allocates this exact packet with new unsigned char[].
   delete[] data;
+#ifdef WADE_AUDIO_TRACE_CAPTURE
+  // Measure through packet release. Keep trace I/O outside the history lock.
+  std::fprintf(stderr, "WADE_CAPTURE_PACKET %" PRId64 ",%d,%" PRId64 "\n",
+               now, length, wade_audio_now() - begin);
+#endif
 }
 
 void music(unsigned char* token, uint64_t /*notificationLength*/) {
