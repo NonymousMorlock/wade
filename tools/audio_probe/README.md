@@ -50,9 +50,9 @@ polls diagnostics every 250 ms; PCM and drive packets no longer cross the UI
 isolate. History access is protected by a short mutex; this is bounded storage,
 not a hard realtime or allocation-free plugin claim. Old history is overwritten;
 its eviction counter is not a lost-device-frame counter. Missing intervals are
-integrated as zero at fixed 3 ms steps, with the original 80 ms lookbehind and
-30 Hz worker cadence. The opt-in 60 ms/two-step (6 ms) trial failed sustained
-worker headroom and remains a probe configuration, not the app default.
+integrated as zero at fixed 3 ms steps. The 30 Hz worker uses 60 ms lookbehind
+for in-app playback and 80 ms for capture. The earlier two-step (6 ms) worker
+trial failed sustained headroom and remains an opt-in probe configuration.
 If a scheduled audio frame starts over 120 ms late, the worker rebases its
 wall-to-input clock and increments a visible counter. Physical steps are never
 skipped; lost wall time is not simulated. The last slow frame can still be late,
@@ -73,7 +73,7 @@ state. Device interruptions stop input and surface status. Native failures and
 file/device initialization errors surface in the UI with the worker paused.
 
 The envelope's half-rise is approximately 55 ms even before buffering and
-rendering. The default 80 ms lookbehind is additional. `input_bin_age_estimate_p95_ms`
+rendering. Source lookbehind adds a separate delay. `input_bin_age_estimate_p95_ms`
 measures the arrival-anchored input-bin midpoint to Scene tick for a covered
 substep; it excludes filter delay, unknown device delay and physical liquid
 response. **It is not end-to-end audio-to-visible latency.** The provisional
@@ -267,8 +267,8 @@ uses the recorded plotting environment to save PNG/SVG comparisons. See
 [ownership results](OWNERSHIP_RESULTS.md) for the decision and limitations.
 
 For per-batch timing, set `WADE_WORKER_TRACE` to a new CSV path when launching
-the scheduling probe. Use `--steps=0 --lookbehind-us=80000 --execution=0` for
-the normal cadence. The trace records each scheduled attempt, including clock
+the scheduling probe. Use `--steps=0 --execution=0` for the normal cadence
+and set `--lookbehind-us=60000` for music or `--lookbehind-us=80000` for capture. The trace records each scheduled attempt, including clock
 rebases, and breaks down native advancement and OpenMP release on the executing
 thread. For steady-window selection and reproduction see the
 [worker stall measurements](STALL_RESULTS.md).
@@ -313,3 +313,5 @@ to the snapshot it used, including repeated ticks during a stall, to measure
 how long older input remains represented during recovery.
 
 The [native lookbehind study](LOOKBEHIND_RESULTS.md) measures the input history available at each worker read. It checks full 3 ms substep coverage and callback age separately for playback and named loopback at 30 Hz.
+
+The [sustained playback comparison](PLAYBACK_LOOKBEHIND_RESULTS.md) verifies 60 ms in-app music lookbehind across fresh starts, seek and restart. Microphone capture uses 80 ms.

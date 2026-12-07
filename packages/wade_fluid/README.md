@@ -53,7 +53,9 @@ Synthetic forcing retains its exact substep integral. ABI 2 adds
 The entire block is validated before any step; settling ignores external drive.
 The worker integrates the overlap of timestamped audio bins with each substep.
 The app's `FluidDrive.nativeAudio` reads a shared 768 ms native history directly
-from the solver isolate, with the original 80 ms lookbehind. `native/audio` builds as a
+from the solver isolate. The app configures each world with 60 ms lookbehind
+for music or 80 ms for microphone capture. An explicit worker timing override
+applies to all worlds in that probe. `native/audio` builds as a
 separate small C++17 library in Linux CMake; it uses the pinned plugins' exported
 hooks without changing their sources. PCM buffers are processed and released
 synchronously before those hooks return. Source receipt times/frame sequences

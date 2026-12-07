@@ -1,6 +1,8 @@
 # Native audio lookbehind at 30 Hz
 
-**Carry 60 ms playback forward as a candidate and retain 80 ms for capture.** Across all eight Linux profiles, the lowest lookbehind that would have fully covered every observed post-warmup read was **54.859 ms for playback** and **77.845 ms for named loopback**. Both independent 60 ms playback starts covered every requested substep after warmup. The current shared app setting is 80 ms. The 60 ms playback trials cover two short independent starts, and the capture trials used the isolated loopback device.
+**Carry 60 ms playback forward as a candidate and retain 80 ms for capture.** Across all eight Linux profiles, the lowest lookbehind that would have fully covered every observed post-warmup read was **54.859 ms for playback** and **77.845 ms for named loopback**. Both independent 60 ms playback starts covered every requested substep after warmup. The app used a shared 80 ms setting during this study. The 60 ms playback trials cover two short independent starts, and the capture trials used the isolated loopback device.
+
+The subsequent sustained comparison selected 60 ms for in-app music and verified the 80 ms capture setting. [Playback through seek and restart](PLAYBACK_LOOKBEHIND_RESULTS.md)
 
 ## Live results
 

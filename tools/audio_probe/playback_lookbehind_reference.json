@@ -1,0 +1,1738 @@
+{
+  "binaries": {
+    "libapp.so": "4b397e681498f711eb1dc3be73e20d972df32f11f8a600c763c54ac87985243d",
+    "libwade_audio.so": "a4bebd52921b3e907519899c725f91dcd0f0158db7d7432291a2eb35cc4afb67",
+    "libwade_fluid.so": "e65e03faa037d3ab9cf848f6d29053bf14c857af78c8cbd6d38db3cde983be27"
+  },
+  "fixture_sha256": "625e0a9afe8847e00303691e7b007d369dd90a24e83072b69726ce3616ea558b",
+  "runs": {
+    "music-80-1": {
+      "setting_us": 80000,
+      "sustained": true,
+      "controls": [
+        {
+          "action": "seek",
+          "epoch": 12,
+          "measured_jump_us": 9979399,
+          "first_reported_playhead_us": 41722667
+        },
+        {
+          "action": "restart",
+          "epoch": 18,
+          "measured_jump_us": -70756128,
+          "first_reported_playhead_us": 725333
+        }
+      ],
+      "unexpected_epoch_changes": 0,
+      "max_native_resyncs": 0,
+      "max_invalid_packets": 0,
+      "steady": {
+        "windows": 35,
+        "seconds": 350.634473,
+        "steps": 116890,
+        "missing": 0,
+        "rebases": 0,
+        "skipped_us": 0,
+        "minimum_headroom": 0.26168462232922063,
+        "windows_below_20pct": 0,
+        "median_window_callback_p95_ms": 112.972,
+        "range_window_callback_p95_ms": [
+          103.481,
+          121.038
+        ],
+        "max_callback_ms": 211.494
+      },
+      "after_restart": {
+        "windows": 31,
+        "seconds": 310.60017799999997,
+        "steps": 103545,
+        "missing": 0,
+        "rebases": 0,
+        "skipped_us": 0,
+        "minimum_headroom": 0.26168462232922063,
+        "windows_below_20pct": 0,
+        "median_window_callback_p95_ms": 113.021,
+        "range_window_callback_p95_ms": [
+          107.848,
+          121.038
+        ],
+        "max_callback_ms": 211.494
+      },
+      "windows": [
+        {
+          "phase": "startup",
+          "seconds": 10.016201,
+          "steps": 3333,
+          "missing": 26,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": null,
+          "headroom": 0.3338063022249069,
+          "callback_p95_ms": 103.168,
+          "callback_max_ms": 143.042,
+          "input_midpoint_p95_ms": 108.569
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000559,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.34590507726269315,
+          "callback_p95_ms": 103.481,
+          "callback_max_ms": 105.171,
+          "input_midpoint_p95_ms": 108.551
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033496,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.34498480303939216,
+          "callback_p95_ms": 103.526,
+          "callback_max_ms": 115.568,
+          "input_midpoint_p95_ms": 108.649
+        },
+        {
+          "phase": "seek",
+          "seconds": 10.032004,
+          "steps": 3344,
+          "missing": 26,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": null,
+          "headroom": 0.3428354835483548,
+          "callback_p95_ms": 105.784,
+          "callback_max_ms": 122.153,
+          "input_midpoint_p95_ms": 110.634
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000058,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.335425045153522,
+          "callback_p95_ms": 105.489,
+          "callback_max_ms": 106.991,
+          "input_midpoint_p95_ms": 110.222
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000182,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.34162131246237204,
+          "callback_p95_ms": 105.681,
+          "callback_max_ms": 107.017,
+          "input_midpoint_p95_ms": 110.208
+        },
+        {
+          "phase": "restart",
+          "seconds": 10.000007,
+          "steps": 3333,
+          "missing": 27,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": null,
+          "headroom": 0.3111327513546056,
+          "callback_p95_ms": 113.236,
+          "callback_max_ms": 178.638,
+          "input_midpoint_p95_ms": 117.058
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033084,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3093609188484301,
+          "callback_p95_ms": 113.229,
+          "callback_max_ms": 139.913,
+          "input_midpoint_p95_ms": 116.928
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000191,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3273535689117084,
+          "callback_p95_ms": 112.872,
+          "callback_max_ms": 114.686,
+          "input_midpoint_p95_ms": 116.852
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033354,
+          "steps": 3355,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.31835633563356336,
+          "callback_p95_ms": 112.461,
+          "callback_max_ms": 114.599,
+          "input_midpoint_p95_ms": 116.884
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.00007,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3193994581577363,
+          "callback_p95_ms": 112.899,
+          "callback_max_ms": 114.699,
+          "input_midpoint_p95_ms": 116.971
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033292,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3180658238009232,
+          "callback_p95_ms": 112.781,
+          "callback_max_ms": 114.497,
+          "input_midpoint_p95_ms": 116.805
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033308,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.32165232219881634,
+          "callback_p95_ms": 112.965,
+          "callback_max_ms": 114.51,
+          "input_midpoint_p95_ms": 116.863
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.032576,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3170147501505117,
+          "callback_p95_ms": 112.774,
+          "callback_max_ms": 114.56,
+          "input_midpoint_p95_ms": 116.877
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033631,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3189377937793779,
+          "callback_p95_ms": 112.928,
+          "callback_max_ms": 116.311,
+          "input_midpoint_p95_ms": 116.89
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000161,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.29915936776401897,
+          "callback_p95_ms": 113.129,
+          "callback_max_ms": 179.163,
+          "input_midpoint_p95_ms": 116.976
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000267,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3079290587999197,
+          "callback_p95_ms": 113.038,
+          "callback_max_ms": 117.913,
+          "input_midpoint_p95_ms": 116.818
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033064,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.26168462232922063,
+          "callback_p95_ms": 121.038,
+          "callback_max_ms": 164.904,
+          "input_midpoint_p95_ms": 128.944
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.016977,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.30308360836083603,
+          "callback_p95_ms": 107.848,
+          "callback_max_ms": 125.456,
+          "input_midpoint_p95_ms": 115.404
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.016592,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.2971482148214821,
+          "callback_p95_ms": 112.284,
+          "callback_max_ms": 185.883,
+          "input_midpoint_p95_ms": 116.762
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.03319,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.28674834437086094,
+          "callback_p95_ms": 113.308,
+          "callback_max_ms": 139.308,
+          "input_midpoint_p95_ms": 117.02
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033356,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.310063606360636,
+          "callback_p95_ms": 112.994,
+          "callback_max_ms": 114.585,
+          "input_midpoint_p95_ms": 116.882
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033353,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.31077480188584616,
+          "callback_p95_ms": 112.906,
+          "callback_max_ms": 114.853,
+          "input_midpoint_p95_ms": 116.938
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000554,
+          "steps": 3311,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.28516073781291174,
+          "callback_p95_ms": 113.388,
+          "callback_max_ms": 211.494,
+          "input_midpoint_p95_ms": 117.255
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.03318,
+          "steps": 3366,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.29873710879284654,
+          "callback_p95_ms": 113.175,
+          "callback_max_ms": 163.003,
+          "input_midpoint_p95_ms": 117.092
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000072,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3102390013087688,
+          "callback_p95_ms": 113.112,
+          "callback_max_ms": 122.618,
+          "input_midpoint_p95_ms": 116.888
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.032369,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.28787126229179205,
+          "callback_p95_ms": 113.128,
+          "callback_max_ms": 145.534,
+          "input_midpoint_p95_ms": 117.081
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000436,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.30182803439312134,
+          "callback_p95_ms": 112.874,
+          "callback_max_ms": 115.116,
+          "input_midpoint_p95_ms": 116.958
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033387,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.2966427854706001,
+          "callback_p95_ms": 113.1,
+          "callback_max_ms": 114.494,
+          "input_midpoint_p95_ms": 117.162
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033436,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.2998469846984698,
+          "callback_p95_ms": 113.095,
+          "callback_max_ms": 114.857,
+          "input_midpoint_p95_ms": 116.952
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000018,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.2965222994060204,
+          "callback_p95_ms": 113.21,
+          "callback_max_ms": 114.57,
+          "input_midpoint_p95_ms": 117.173
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.032897,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.29206632550672285,
+          "callback_p95_ms": 113.021,
+          "callback_max_ms": 114.918,
+          "input_midpoint_p95_ms": 117.049
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.00024,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3000903784219001,
+          "callback_p95_ms": 112.779,
+          "callback_max_ms": 115.166,
+          "input_midpoint_p95_ms": 117.063
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000217,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.30464569536423836,
+          "callback_p95_ms": 112.879,
+          "callback_max_ms": 115.04,
+          "input_midpoint_p95_ms": 117.179
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000031,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.30938079470198676,
+          "callback_p95_ms": 113.169,
+          "callback_max_ms": 144.281,
+          "input_midpoint_p95_ms": 117.272
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033146,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.30630554719630854,
+          "callback_p95_ms": 113.1,
+          "callback_max_ms": 114.189,
+          "input_midpoint_p95_ms": 117.21
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000955,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3012812562713225,
+          "callback_p95_ms": 113.068,
+          "callback_max_ms": 116.019,
+          "input_midpoint_p95_ms": 117.459
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.032774,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.298616376724655,
+          "callback_p95_ms": 112.972,
+          "callback_max_ms": 114.969,
+          "input_midpoint_p95_ms": 117.63
+        }
+      ],
+      "log_sha256": "ddffd3b0a86946ef971f65e3f765a1df73ef2d2d3b05f929d6fc9ef067c1093e",
+      "manifest_sha256": "96c9609bfb15b6ac45faad4637ae9ccdbfa2e78bc05114c7dafa7f81c5c5ec72"
+    },
+    "music-60-1": {
+      "setting_us": 60000,
+      "sustained": false,
+      "controls": [
+        {
+          "action": "seek",
+          "epoch": 12,
+          "measured_jump_us": 9968745,
+          "first_reported_playhead_us": 42213332
+        },
+        {
+          "action": "restart",
+          "epoch": 18,
+          "measured_jump_us": -70627932,
+          "first_reported_playhead_us": 1834667
+        }
+      ],
+      "unexpected_epoch_changes": 0,
+      "max_native_resyncs": 0,
+      "max_invalid_packets": 0,
+      "steady": {
+        "windows": 7,
+        "seconds": 70.133586,
+        "steps": 23379,
+        "missing": 0,
+        "rebases": 0,
+        "skipped_us": 0,
+        "minimum_headroom": 0.27967078065422435,
+        "windows_below_20pct": 0,
+        "median_window_callback_p95_ms": 77.709,
+        "range_window_callback_p95_ms": [
+          73.052,
+          80.299
+        ],
+        "max_callback_ms": 172.502
+      },
+      "after_restart": {
+        "windows": 3,
+        "seconds": 30.065886,
+        "steps": 10023,
+        "missing": 0,
+        "rebases": 0,
+        "skipped_us": 0,
+        "minimum_headroom": 0.2956097732289785,
+        "windows_below_20pct": 0,
+        "median_window_callback_p95_ms": 79.957,
+        "range_window_callback_p95_ms": [
+          79.942,
+          80.299
+        ],
+        "max_callback_ms": 139.551
+      },
+      "windows": [
+        {
+          "phase": "startup",
+          "seconds": 10.032552,
+          "steps": 3344,
+          "missing": 18,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": null,
+          "headroom": 0.2655169636564986,
+          "callback_p95_ms": 87.525,
+          "callback_max_ms": 137.505,
+          "input_midpoint_p95_ms": 95.498
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000172,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.27967078065422435,
+          "callback_p95_ms": 73.34,
+          "callback_max_ms": 74.752,
+          "input_midpoint_p95_ms": 79.659
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033522,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.2868389322135573,
+          "callback_p95_ms": 73.052,
+          "callback_max_ms": 75.152,
+          "input_midpoint_p95_ms": 79.552
+        },
+        {
+          "phase": "seek",
+          "seconds": 10.031867,
+          "steps": 3344,
+          "missing": 20,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": null,
+          "headroom": 0.30226852685268524,
+          "callback_p95_ms": 77.051,
+          "callback_max_ms": 127.131,
+          "input_midpoint_p95_ms": 81.757
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000427,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3110553716521216,
+          "callback_p95_ms": 76.326,
+          "callback_max_ms": 77.756,
+          "input_midpoint_p95_ms": 81.518
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033579,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.28990269026902693,
+          "callback_p95_ms": 77.709,
+          "callback_max_ms": 172.502,
+          "input_midpoint_p95_ms": 81.697
+        },
+        {
+          "phase": "restart",
+          "seconds": 10.033327,
+          "steps": 3344,
+          "missing": 19,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": null,
+          "headroom": 0.3117408740874087,
+          "callback_p95_ms": 79.979,
+          "callback_max_ms": 98.357,
+          "input_midpoint_p95_ms": 85.062
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.032911,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.302044404440444,
+          "callback_p95_ms": 79.957,
+          "callback_max_ms": 81.911,
+          "input_midpoint_p95_ms": 84.946
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000398,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.2956097732289785,
+          "callback_p95_ms": 80.299,
+          "callback_max_ms": 139.551,
+          "input_midpoint_p95_ms": 85.085
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.032577,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.30731113777244556,
+          "callback_p95_ms": 79.942,
+          "callback_max_ms": 81.522,
+          "input_midpoint_p95_ms": 84.953
+        }
+      ],
+      "log_sha256": "1d469a36a64a9b7085f6cde3af123b0afc588fd7c0fc9aec9c39a655abcb782b",
+      "manifest_sha256": "1a91fa4e39ce4d23ed5e5a41c9ec5c58368eafe04a0ce600b701fdabaa246914"
+    },
+    "music-60-2": {
+      "setting_us": 60000,
+      "sustained": true,
+      "controls": [
+        {
+          "action": "seek",
+          "epoch": 12,
+          "measured_jump_us": 9983962,
+          "first_reported_playhead_us": 41722666
+        },
+        {
+          "action": "restart",
+          "epoch": 18,
+          "measured_jump_us": -70634689,
+          "first_reported_playhead_us": 1333333
+        }
+      ],
+      "unexpected_epoch_changes": 0,
+      "max_native_resyncs": 0,
+      "max_invalid_packets": 0,
+      "steady": {
+        "windows": 35,
+        "seconds": 350.711571,
+        "steps": 116901,
+        "missing": 0,
+        "rebases": 0,
+        "skipped_us": 0,
+        "minimum_headroom": 0.27887798514950835,
+        "windows_below_20pct": 0,
+        "median_window_callback_p95_ms": 75.864,
+        "range_window_callback_p95_ms": [
+          67.701,
+          93.662
+        ],
+        "max_callback_ms": 193.085
+      },
+      "after_restart": {
+        "windows": 31,
+        "seconds": 310.612905,
+        "steps": 103545,
+        "missing": 0,
+        "rebases": 0,
+        "skipped_us": 0,
+        "minimum_headroom": 0.284742451509698,
+        "windows_below_20pct": 0,
+        "median_window_callback_p95_ms": 75.536,
+        "range_window_callback_p95_ms": [
+          67.701,
+          88.6
+        ],
+        "max_callback_ms": 193.085
+      },
+      "windows": [
+        {
+          "phase": "startup",
+          "seconds": 10.016922,
+          "steps": 3333,
+          "missing": 22,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": null,
+          "headroom": 0.2795405214940099,
+          "callback_p95_ms": 89.443,
+          "callback_max_ms": 148.625,
+          "input_midpoint_p95_ms": 92.333
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000423,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.29345003010234794,
+          "callback_p95_ms": 89.964,
+          "callback_max_ms": 102.944,
+          "input_midpoint_p95_ms": 92.359
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.032217,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.2860505898820236,
+          "callback_p95_ms": 90.134,
+          "callback_max_ms": 106.067,
+          "input_midpoint_p95_ms": 92.51
+        },
+        {
+          "phase": "seek",
+          "seconds": 10.001362,
+          "steps": 3344,
+          "missing": 20,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": null,
+          "headroom": 0.27216651665166514,
+          "callback_p95_ms": 93.844,
+          "callback_max_ms": 155.279,
+          "input_midpoint_p95_ms": 97.113
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033257,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.27887798514950835,
+          "callback_p95_ms": 93.662,
+          "callback_max_ms": 126.652,
+          "input_midpoint_p95_ms": 97.053
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.032769,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.29408569135059204,
+          "callback_p95_ms": 92.881,
+          "callback_max_ms": 94.818,
+          "input_midpoint_p95_ms": 96.803
+        },
+        {
+          "phase": "restart",
+          "seconds": 10.000157,
+          "steps": 3333,
+          "missing": 20,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": null,
+          "headroom": 0.3111792006443169,
+          "callback_p95_ms": 88.971,
+          "callback_max_ms": 142.233,
+          "input_midpoint_p95_ms": 95.109
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000318,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.32157849332932087,
+          "callback_p95_ms": 88.6,
+          "callback_max_ms": 93.967,
+          "input_midpoint_p95_ms": 94.506
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.018897,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3017598759875988,
+          "callback_p95_ms": 88.042,
+          "callback_max_ms": 140.904,
+          "input_midpoint_p95_ms": 94.516
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033952,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3124318431843184,
+          "callback_p95_ms": 73.553,
+          "callback_max_ms": 75.822,
+          "input_midpoint_p95_ms": 79.051
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000093,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3271564318683524,
+          "callback_p95_ms": 73.816,
+          "callback_max_ms": 75.744,
+          "input_midpoint_p95_ms": 79.132
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.032997,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.31974587458745873,
+          "callback_p95_ms": 73.879,
+          "callback_max_ms": 76.197,
+          "input_midpoint_p95_ms": 79.367
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.034257,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.32708558288342326,
+          "callback_p95_ms": 74.153,
+          "callback_max_ms": 77.653,
+          "input_midpoint_p95_ms": 79.437
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.032408,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.32166586658665863,
+          "callback_p95_ms": 74.319,
+          "callback_max_ms": 75.935,
+          "input_midpoint_p95_ms": 79.814
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000611,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3147815572948023,
+          "callback_p95_ms": 74.502,
+          "callback_max_ms": 77.556,
+          "input_midpoint_p95_ms": 80.034
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.00005,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3193049367850692,
+          "callback_p95_ms": 74.711,
+          "callback_max_ms": 76.311,
+          "input_midpoint_p95_ms": 80.429
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033529,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3105166516651665,
+          "callback_p95_ms": 75.192,
+          "callback_max_ms": 76.28,
+          "input_midpoint_p95_ms": 80.534
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.001119,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3247333734577189,
+          "callback_p95_ms": 75.269,
+          "callback_max_ms": 77.482,
+          "input_midpoint_p95_ms": 80.429
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.0319,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.31153835383538353,
+          "callback_p95_ms": 75.524,
+          "callback_max_ms": 77.651,
+          "input_midpoint_p95_ms": 81.013
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000675,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3083468793899258,
+          "callback_p95_ms": 75.755,
+          "callback_max_ms": 77.403,
+          "input_midpoint_p95_ms": 81.127
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.001439,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3097307653726552,
+          "callback_p95_ms": 75.864,
+          "callback_max_ms": 78.034,
+          "input_midpoint_p95_ms": 81.211
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.03355,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.31495379537953794,
+          "callback_p95_ms": 75.94,
+          "callback_max_ms": 79.88,
+          "input_midpoint_p95_ms": 81.301
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.031796,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.29008518296340735,
+          "callback_p95_ms": 77.181,
+          "callback_max_ms": 193.085,
+          "input_midpoint_p95_ms": 82.541
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.001019,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.30216335540838857,
+          "callback_p95_ms": 76.474,
+          "callback_max_ms": 78.501,
+          "input_midpoint_p95_ms": 81.713
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000058,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.2932151314469196,
+          "callback_p95_ms": 76.591,
+          "callback_max_ms": 78.887,
+          "input_midpoint_p95_ms": 82.097
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.031593,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3112142571485703,
+          "callback_p95_ms": 76.183,
+          "callback_max_ms": 107.702,
+          "input_midpoint_p95_ms": 81.696
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.001815,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3195185631145896,
+          "callback_p95_ms": 76.173,
+          "callback_max_ms": 78.184,
+          "input_midpoint_p95_ms": 81.636
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.024566,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3044820482048205,
+          "callback_p95_ms": 75.27,
+          "callback_max_ms": 93.378,
+          "input_midpoint_p95_ms": 81.252
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033382,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.297023702370237,
+          "callback_p95_ms": 67.814,
+          "callback_max_ms": 69.48,
+          "input_midpoint_p95_ms": 72.871
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.041414,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.30832023202320236,
+          "callback_p95_ms": 76.863,
+          "callback_max_ms": 104.221,
+          "input_midpoint_p95_ms": 82.196
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000501,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.3132979235630454,
+          "callback_p95_ms": 76.53,
+          "callback_max_ms": 80.258,
+          "input_midpoint_p95_ms": 82.11
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.03386,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.30085158515851584,
+          "callback_p95_ms": 76.483,
+          "callback_max_ms": 78.845,
+          "input_midpoint_p95_ms": 82.104
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000486,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.29690146498093517,
+          "callback_p95_ms": 76.431,
+          "callback_max_ms": 131.311,
+          "input_midpoint_p95_ms": 82.634
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.023718,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.29492669266926697,
+          "callback_p95_ms": 75.536,
+          "callback_max_ms": 78.446,
+          "input_midpoint_p95_ms": 81.823
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.0334,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.28688148814881487,
+          "callback_p95_ms": 76.752,
+          "callback_max_ms": 164.772,
+          "input_midpoint_p95_ms": 82.146
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033138,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.284742451509698,
+          "callback_p95_ms": 72.654,
+          "callback_max_ms": 77.847,
+          "input_midpoint_p95_ms": 81.032
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033322,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.29464446444644465,
+          "callback_p95_ms": 67.78,
+          "callback_max_ms": 76.856,
+          "input_midpoint_p95_ms": 72.882
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033042,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.2933852229554089,
+          "callback_p95_ms": 67.701,
+          "callback_max_ms": 69.41,
+          "input_midpoint_p95_ms": 72.883
+        }
+      ],
+      "log_sha256": "931c3ccf5dfc3380e13f12192a34ceac3689123c5a5f6aef38de9d9cfa2017f8",
+      "manifest_sha256": "3420dfd581af442b69487c2089c8f452cea15133e6648e71ff6ef7a298d8e0e9"
+    },
+    "music-80-2": {
+      "setting_us": 80000,
+      "sustained": false,
+      "controls": [
+        {
+          "action": "seek",
+          "epoch": 12,
+          "measured_jump_us": 9980737,
+          "first_reported_playhead_us": 42223998
+        },
+        {
+          "action": "restart",
+          "epoch": 18,
+          "measured_jump_us": -70604399,
+          "first_reported_playhead_us": 1610667
+        }
+      ],
+      "unexpected_epoch_changes": 0,
+      "max_native_resyncs": 0,
+      "max_invalid_packets": 0,
+      "steady": {
+        "windows": 7,
+        "seconds": 70.104411,
+        "steps": 23367,
+        "missing": 0,
+        "rebases": 0,
+        "skipped_us": 0,
+        "minimum_headroom": 0.24560497542381388,
+        "windows_below_20pct": 0,
+        "median_window_callback_p95_ms": 106.026,
+        "range_window_callback_p95_ms": [
+          94.459,
+          113.433
+        ],
+        "max_callback_ms": 208.394
+      },
+      "after_restart": {
+        "windows": 3,
+        "seconds": 30.070090999999998,
+        "steps": 10022,
+        "missing": 0,
+        "rebases": 0,
+        "skipped_us": 0,
+        "minimum_headroom": 0.2791953195319532,
+        "windows_below_20pct": 0,
+        "median_window_callback_p95_ms": 94.635,
+        "range_window_callback_p95_ms": [
+          94.459,
+          94.937
+        ],
+        "max_callback_ms": 123.493
+      },
+      "windows": [
+        {
+          "phase": "startup",
+          "seconds": 10.016652,
+          "steps": 3333,
+          "missing": 27,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": null,
+          "headroom": 0.23866141414141417,
+          "callback_p95_ms": 107.328,
+          "callback_max_ms": 192.2,
+          "input_midpoint_p95_ms": 114.669
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000253,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.2634556492073048,
+          "callback_p95_ms": 106.026,
+          "callback_max_ms": 114.985,
+          "input_midpoint_p95_ms": 112.046
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.000824,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.24560497542381388,
+          "callback_p95_ms": 111.616,
+          "callback_max_ms": 206.658,
+          "input_midpoint_p95_ms": 121.955
+        },
+        {
+          "phase": "seek",
+          "seconds": 10.032703,
+          "steps": 3344,
+          "missing": 30,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": null,
+          "headroom": 0.28026632663266327,
+          "callback_p95_ms": 109.136,
+          "callback_max_ms": 147.424,
+          "input_midpoint_p95_ms": 113.992
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.001124,
+          "steps": 3333,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.2713546056592414,
+          "callback_p95_ms": 109.328,
+          "callback_max_ms": 156.156,
+          "input_midpoint_p95_ms": 114.752
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.032119,
+          "steps": 3345,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.260130773845231,
+          "callback_p95_ms": 113.433,
+          "callback_max_ms": 208.394,
+          "input_midpoint_p95_ms": 118.66
+        },
+        {
+          "phase": "restart",
+          "seconds": 10.015741,
+          "steps": 3344,
+          "missing": 27,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": null,
+          "headroom": 0.2776075607560756,
+          "callback_p95_ms": 108.195,
+          "callback_max_ms": 155.727,
+          "input_midpoint_p95_ms": 113.752
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.00289,
+          "steps": 3334,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.2862556926472063,
+          "callback_p95_ms": 94.459,
+          "callback_max_ms": 123.493,
+          "input_midpoint_p95_ms": 98.141
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033242,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.2791953195319532,
+          "callback_p95_ms": 94.635,
+          "callback_max_ms": 97.225,
+          "input_midpoint_p95_ms": 98.445
+        },
+        {
+          "phase": "steady",
+          "seconds": 10.033959,
+          "steps": 3344,
+          "missing": 0,
+          "rebases": 0,
+          "skipped_us": 0,
+          "pcm_shift_bounds_ms": [
+            0,
+            0
+          ],
+          "headroom": 0.2923435343534353,
+          "callback_p95_ms": 94.937,
+          "callback_max_ms": 112.728,
+          "input_midpoint_p95_ms": 98.644
+        }
+      ],
+      "log_sha256": "ec3d8ea71a952871dc8a02d578305305ddc20043b5a979c7293499398b46453a",
+      "manifest_sha256": "0f5bc23daaedaeb08698109760dc66c7a2401e0dd0d4c583c7c77646c13499bb"
+    }
+  }
+}
