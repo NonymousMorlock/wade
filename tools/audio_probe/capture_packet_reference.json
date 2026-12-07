@@ -1,0 +1,560 @@
+{
+  "recorder_sha256": {
+    "control": "787a8282e20526fa49be120b788e259819bef1fd0d6ea96d8c8c8bbb2ab110fb",
+    "candidate": "0eaaa656b74aedcc5883a200d1292fc3e0d37d1f702cc05d61dad66333caaae2"
+  },
+  "recorder_source_sha256": {
+    "control": "44b89b0f95960c464120ea0744aeb6b59c3c93bfa37e717ecd0bd08630c4f177",
+    "candidate": "79c2a82714a2ec755bd5c7f49b8c940a4be5ddedf9495684ea59d7d424b81f86"
+  },
+  "audio_source_sha256": "910ef07abbbf9a10d580106fa1b74403dc2f27fec9c25a19608cf39e38ddef26",
+  "profile_binaries": {
+    "wade": "7792fec0c4d3bfb7051d323d222dc20e784d85fedc52b6fcd252ebe502c5a768",
+    "libwade_audio.so": "d5dafae41c831f8331d427eca111f5e3dbb4d5aac14d44679f72d17254249b42",
+    "libwade_fluid.so": "e65e03faa037d3ab9cf848f6d29053bf14c857af78c8cbd6d38db3cde983be27",
+    "libflutter_linux_gtk.so": "b322c8637551809531f1f6742d1c9ef19f0e44d0d3ce2ae094b80f08aa28a7b0",
+    "libfile_selector_linux_plugin.so": "3f6d405abd72273c37ab6e5f8b4977464b5175f1665f00faad081209803decf7",
+    "libdartjni.so": "ff6fc03d67c0d472793b53483cd929120b79ae3ed6bb94296a776accbd9b4a7f",
+    "libfr_ogg.so.0": "43bace6d3f271ebd7319433337fe66640ef0ace4e4de5b40ea21ec91398084ad",
+    "libfr_opus.so.0": "1558c14ac5cff2ab5e4faec4cb7a12402092705f6bbd1167338d767453cc422d",
+    "libfr_speexdsp.so": "bb436ba02a2cfbb9cf10b60e733c55a6a395a20dafdbf30d35a5a54f677b0d7d",
+    "libflutter_soloud_plugin.so": "8d784e9bec68b4c582030bfd7a472d9247b7a7c154a490522898b389ee2f7d5c",
+    "libFLAC.so.14": "256b6c5d8f5b490185939315224be3d05420b2f14b9930777bab1b0f4d1885fb",
+    "libopus.so.0": "e05565e65b6efa5fa04f77454ac14439e464f3ec609e9ffd5079537f2b4726b2",
+    "libvorbisfile.so.3.3.8": "ec96a20309f46a6471711db7486c1a9bcd5e3d563f1bd767d7b72f20f0d836d5",
+    "libvorbisenc.so.2.0.12": "94414c5b697a4899833a1a50a6e913c67d864e799b0cfb5436c133718e389eb0",
+    "libvorbis.so.0.4.9": "5e9236946757916249d569ba2515fc99bb0d1f907b2935879d4262883ab8ed25",
+    "libogg.so.0": "2aca652d7b30d47aca5f883c36889dfdc88a84b8f097a4b6cdfe7b595a6cd8f0",
+    "libapp.so": "84e37875eee173b8bccba1e200897614ec67c8cdd40baa8d7960d3e5ee39e965"
+  },
+  "fixture_sha256": "625e0a9afe8847e00303691e7b007d369dd90a24e83072b69726ce3616ea558b",
+  "ordinary_audio_sha256": "a4bebd52921b3e907519899c725f91dcd0f0158db7d7432291a2eb35cc4afb67",
+  "ideal": {
+    "control": {
+      "packet_frames": 2048,
+      "phase_pairs": 81,
+      "minimum_for_all_phases_us": 78665,
+      "incomplete_phase_pairs": {
+        "55": 81,
+        "58": 81,
+        "60": 81,
+        "65": 81,
+        "75": 60,
+        "79": 0,
+        "80": 0
+      },
+      "matched_forces": 900,
+      "paired_packet": {
+        "phase_pairs": 81,
+        "minimum_for_all_phases_us": 121332,
+        "incomplete_phase_pairs": {
+          "55": 81,
+          "58": 81,
+          "60": 81,
+          "65": 81,
+          "75": 81,
+          "79": 81,
+          "80": 81
+        },
+        "matched_forces": 900
+      }
+    },
+    "candidate": {
+      "packet_frames": 1024,
+      "phase_pairs": 81,
+      "minimum_for_all_phases_us": 57332,
+      "incomplete_phase_pairs": {
+        "55": 28,
+        "58": 0,
+        "60": 0,
+        "65": 0,
+        "75": 0,
+        "79": 0,
+        "80": 0
+      },
+      "matched_forces": 900,
+      "paired_packet": {
+        "phase_pairs": 81,
+        "minimum_for_all_phases_us": 78665,
+        "incomplete_phase_pairs": {
+          "55": 81,
+          "58": 81,
+          "60": 81,
+          "65": 81,
+          "75": 60,
+          "79": 0,
+          "80": 0
+        },
+        "matched_forces": 900
+      }
+    }
+  },
+  "continuity": {
+    "control": {
+      "aot_sha256": "7e6c8604a52877b766965e8bcbfebb70dc4f2f4ab2e4b91adf9c84681027f5b4",
+      "fixture_sha256": "f9dfdfebcbf83b5fdb6f60c2afcccfb65a6e01707c498b509b7f56224cc9faef",
+      "delivery": {
+        "callbacks": 306,
+        "frames": 626688,
+        "chunk_frames_min": 2048,
+        "chunk_frames_max": 2048,
+        "interval_p95_ms": 43.503800000000005,
+        "interval_max_ms": 45.026
+      },
+      "comparisons": {
+        "mixer_left": {
+          "lag_frames": 1,
+          "compared_frames": 576000,
+          "gain": 0.7071067691174577,
+          "normalized_rms_error": 2.6897179436736772e-08,
+          "max_sample_error": 1.4911636758707658e-08,
+          "passed": true
+        },
+        "mixer_right": {
+          "lag_frames": 1,
+          "compared_frames": 576000,
+          "gain": 0.7071067691429617,
+          "normalized_rms_error": 2.6913620246373734e-08,
+          "max_sample_error": 1.492270290670561e-08,
+          "passed": true
+        },
+        "microphone_mono": {
+          "lag_frames": 6145,
+          "compared_frames": 576000,
+          "gain": 0.7071067691709402,
+          "normalized_rms_error": 4.051460017739122e-08,
+          "max_sample_error": 2.9467859263831997e-08,
+          "passed": true
+        }
+      }
+    },
+    "candidate": {
+      "aot_sha256": "7e6c8604a52877b766965e8bcbfebb70dc4f2f4ab2e4b91adf9c84681027f5b4",
+      "fixture_sha256": "f9dfdfebcbf83b5fdb6f60c2afcccfb65a6e01707c498b509b7f56224cc9faef",
+      "delivery": {
+        "callbacks": 619,
+        "frames": 633856,
+        "chunk_frames_min": 1024,
+        "chunk_frames_max": 1024,
+        "interval_p95_ms": 22.15,
+        "interval_max_ms": 23.417
+      },
+      "comparisons": {
+        "mixer_left": {
+          "lag_frames": 1,
+          "compared_frames": 576000,
+          "gain": 0.7071067691174577,
+          "normalized_rms_error": 2.6897179436736772e-08,
+          "max_sample_error": 1.4911636758707658e-08,
+          "passed": true
+        },
+        "mixer_right": {
+          "lag_frames": 1,
+          "compared_frames": 576000,
+          "gain": 0.7071067691429617,
+          "normalized_rms_error": 2.6913620246373734e-08,
+          "max_sample_error": 1.492270290670561e-08,
+          "passed": true
+        },
+        "microphone_mono": {
+          "lag_frames": 12801,
+          "compared_frames": 576000,
+          "gain": 0.7071067691709402,
+          "normalized_rms_error": 4.051460017739122e-08,
+          "max_sample_error": 2.9467859263831997e-08,
+          "passed": true
+        }
+      }
+    }
+  },
+  "runs": {
+    "control-80": {
+      "source": "microphone",
+      "setting_us": 80000,
+      "start_us": 193244968227,
+      "duration_s": 300,
+      "batches": 8883,
+      "steps": 98700,
+      "warmup_missing_steps": 14,
+      "all_post_warmup_reads": {
+        "batches": 9079,
+        "steps": 100878,
+        "full_coverage_range_us": [
+          91947,
+          662773
+        ],
+        "partial_steps": 1,
+        "empty_steps": 3
+      },
+      "partial_steps": 1,
+      "empty_steps": 3,
+      "observed_full_coverage_range_us": [
+        91947,
+        662773
+      ],
+      "required_us": {
+        "p95": 73496,
+        "maximum": 91947
+      },
+      "first_worst_batch": {
+        "frame": 7971,
+        "steps": 11,
+        "read_start_minus_scheduled_wake_us": 71,
+        "scheduled_wake_minus_newest_bin_end_us": 60614,
+        "unshifted_request_end_minus_scheduled_wake_us": 31333
+      },
+      "native_read_and_trace_us": {
+        "p95": 37,
+        "maximum": 797
+      },
+      "reported_clock_error_range_us": [
+        -59,
+        6005
+      ],
+      "reported_frames_minus_nominal_callbacks": [
+        0,
+        0
+      ],
+      "sensitivity_incomplete_batches": {
+        "55": 4228,
+        "58": 3628,
+        "60": 3212,
+        "65": 2208,
+        "75": 221,
+        "79": 1,
+        "80": 1
+      },
+      "rebases": 22,
+      "skipped_us": 3930397,
+      "minimum_10s_headroom": -0.319643,
+      "windows_below_20pct": 2,
+      "fresh_scene_with_callback": 8803,
+      "fresh_scene_without_callback": 1,
+      "fresh_callback_age_us": {
+        "p95": 104084,
+        "maximum": 383220
+      },
+      "fresh_input_midpoint_age_us": {
+        "p95": 115362,
+        "maximum": 393915
+      },
+      "trace_sha256": "d88967786c28e6e336308add0dd1c59d8d0c8a8650ce4ae44608da1e0a79e8d5",
+      "log_sha256": "952663d103a37a48659cfea7e9e04b97be14e6fdeacce0552391dfd0ca3841fb",
+      "packet_frames": 2048,
+      "packets": {
+        "first_interval_us": 42620,
+        "receipt_minus_estimated_packet_end_us": {
+          "minimum": -64,
+          "median": -16.0,
+          "maximum": 18736
+        },
+        "callbacks": 7032,
+        "frames": 14401536,
+        "callbacks_per_s": 23.44,
+        "interval_us": {
+          "p95": 42858,
+          "maximum": 61276
+        },
+        "tap_wall_us": {
+          "p95": 77,
+          "maximum": 649
+        },
+        "tap_ms_per_second": 1.4089966666666667,
+        "tap_over_packet_period": 0
+      },
+      "process_sample_s": 297.155,
+      "process_cpu_percent": 325.95
+    },
+    "control-80-repeat": {
+      "source": "microphone",
+      "setting_us": 80000,
+      "start_us": 193915732255,
+      "duration_s": 30,
+      "batches": 901,
+      "steps": 10011,
+      "warmup_missing_steps": 14,
+      "all_post_warmup_reads": {
+        "batches": 1154,
+        "steps": 12822,
+        "full_coverage_range_us": [
+          75590,
+          684590
+        ],
+        "partial_steps": 0,
+        "empty_steps": 0
+      },
+      "partial_steps": 0,
+      "empty_steps": 0,
+      "observed_full_coverage_range_us": [
+        75590,
+        684590
+      ],
+      "required_us": {
+        "p95": 72590,
+        "maximum": 75590
+      },
+      "first_worst_batch": {
+        "frame": 74,
+        "steps": 11,
+        "read_start_minus_scheduled_wake_us": 545,
+        "scheduled_wake_minus_newest_bin_end_us": 42923,
+        "unshifted_request_end_minus_scheduled_wake_us": 32667
+      },
+      "native_read_and_trace_us": {
+        "p95": 36,
+        "maximum": 85
+      },
+      "reported_clock_error_range_us": [
+        3,
+        189
+      ],
+      "reported_frames_minus_nominal_callbacks": [
+        0,
+        0
+      ],
+      "sensitivity_incomplete_batches": {
+        "55": 415,
+        "58": 353,
+        "60": 353,
+        "65": 228,
+        "75": 43,
+        "79": 0,
+        "80": 0
+      },
+      "rebases": 0,
+      "skipped_us": 0,
+      "minimum_10s_headroom": 0.30479,
+      "windows_below_20pct": 0,
+      "fresh_scene_with_callback": 891,
+      "fresh_scene_without_callback": 0,
+      "fresh_callback_age_us": {
+        "p95": 92464,
+        "maximum": 203278
+      },
+      "fresh_input_midpoint_age_us": {
+        "p95": 99775,
+        "maximum": 232919
+      },
+      "trace_sha256": "08fe6d7e3051ab4c56facc4c7c65cbec8c8d10dd098fb3a6ba0c4cfdb46457a0",
+      "log_sha256": "8a395e2eb2d5eb15c47737f26c33ccff9568cba9a617c87d9ab363835486d25a",
+      "packet_frames": 2048,
+      "packets": {
+        "first_interval_us": 42673,
+        "receipt_minus_estimated_packet_end_us": {
+          "minimum": -13,
+          "median": 31,
+          "maximum": 3057
+        },
+        "callbacks": 703,
+        "frames": 1439744,
+        "callbacks_per_s": 23.433333333333334,
+        "interval_us": {
+          "p95": 42800,
+          "maximum": 45677
+        },
+        "tap_wall_us": {
+          "p95": 78,
+          "maximum": 138
+        },
+        "tap_ms_per_second": 1.4434,
+        "tap_over_packet_period": 0
+      },
+      "process_sample_s": 28.013,
+      "process_cpu_percent": 323.13
+    },
+    "candidate-80": {
+      "source": "microphone",
+      "setting_us": 80000,
+      "start_us": 193555498578,
+      "duration_s": 300,
+      "batches": 8995,
+      "steps": 99945,
+      "warmup_missing_steps": 22,
+      "all_post_warmup_reads": {
+        "batches": 9195,
+        "steps": 102167,
+        "full_coverage_range_us": [
+          34036,
+          631036
+        ],
+        "partial_steps": 0,
+        "empty_steps": 0
+      },
+      "partial_steps": 0,
+      "empty_steps": 0,
+      "observed_full_coverage_range_us": [
+        34036,
+        631036
+      ],
+      "required_us": {
+        "p95": 31036,
+        "maximum": 34036
+      },
+      "first_worst_batch": {
+        "frame": 1388,
+        "steps": 11,
+        "read_start_minus_scheduled_wake_us": -793,
+        "scheduled_wake_minus_newest_bin_end_us": 1369,
+        "unshifted_request_end_minus_scheduled_wake_us": 32667
+      },
+      "native_read_and_trace_us": {
+        "p95": 33,
+        "maximum": 1454
+      },
+      "reported_clock_error_range_us": [
+        -23363,
+        -22150
+      ],
+      "reported_frames_minus_nominal_callbacks": [
+        0,
+        0
+      ],
+      "sensitivity_incomplete_batches": {
+        "55": 0,
+        "58": 0,
+        "60": 0,
+        "65": 0,
+        "75": 0,
+        "79": 0,
+        "80": 0
+      },
+      "rebases": 1,
+      "skipped_us": 151923,
+      "minimum_10s_headroom": 0.242857,
+      "windows_below_20pct": 0,
+      "fresh_scene_with_callback": 8752,
+      "fresh_scene_without_callback": 0,
+      "fresh_callback_age_us": {
+        "p95": 132994,
+        "maximum": 265112
+      },
+      "fresh_input_midpoint_age_us": {
+        "p95": 116137,
+        "maximum": 256910
+      },
+      "trace_sha256": "a02f8240519f7d726aaab8ae2e9de674fda574f59e48c6a3789aad651eff7935",
+      "log_sha256": "38f9fa48f28ec97aa9785ce12ba31fe9b9542455b1228a3914913d12130bf1c3",
+      "packet_frames": 1024,
+      "packets": {
+        "first_interval_us": 49,
+        "receipt_minus_estimated_packet_end_us": {
+          "minimum": -23372,
+          "median": -23322,
+          "maximum": -14515
+        },
+        "callbacks": 14063,
+        "frames": 14400512,
+        "callbacks_per_s": 46.876666666666665,
+        "interval_us": {
+          "p95": 21489,
+          "maximum": 30100
+        },
+        "tap_wall_us": {
+          "p95": 42,
+          "maximum": 814
+        },
+        "tap_ms_per_second": 1.5144866666666668,
+        "tap_over_packet_period": 0
+      },
+      "process_sample_s": 298.146,
+      "process_cpu_percent": 338.47
+    },
+    "candidate-80-repeat": {
+      "source": "microphone",
+      "setting_us": 80000,
+      "start_us": 193873273525,
+      "duration_s": 30,
+      "batches": 895,
+      "steps": 9945,
+      "warmup_missing_steps": 25,
+      "all_post_warmup_reads": {
+        "batches": 1151,
+        "steps": 12789,
+        "full_coverage_range_us": [
+          34290,
+          672964
+        ],
+        "partial_steps": 0,
+        "empty_steps": 0
+      },
+      "partial_steps": 0,
+      "empty_steps": 0,
+      "observed_full_coverage_range_us": [
+        34290,
+        735964
+      ],
+      "required_us": {
+        "p95": 31290,
+        "maximum": 34290
+      },
+      "first_worst_batch": {
+        "frame": 91,
+        "steps": 11,
+        "read_start_minus_scheduled_wake_us": 603,
+        "scheduled_wake_minus_newest_bin_end_us": 1290,
+        "unshifted_request_end_minus_scheduled_wake_us": 33000
+      },
+      "native_read_and_trace_us": {
+        "p95": 32,
+        "maximum": 115
+      },
+      "reported_clock_error_range_us": [
+        -21377,
+        -20437
+      ],
+      "reported_frames_minus_nominal_callbacks": [
+        0,
+        0
+      ],
+      "sensitivity_incomplete_batches": {
+        "55": 0,
+        "58": 0,
+        "60": 0,
+        "65": 0,
+        "75": 0,
+        "79": 0,
+        "80": 0
+      },
+      "rebases": 1,
+      "skipped_us": 161674,
+      "minimum_10s_headroom": 0.255677,
+      "windows_below_20pct": 0,
+      "fresh_scene_with_callback": 890,
+      "fresh_scene_without_callback": 0,
+      "fresh_callback_age_us": {
+        "p95": 117843,
+        "maximum": 277272
+      },
+      "fresh_input_midpoint_age_us": {
+        "p95": 101366,
+        "maximum": 258604
+      },
+      "trace_sha256": "e737480cdd3a7c86ad22f26a66e1e91267600b3e6e06e772c6844dc1b8ef598f",
+      "log_sha256": "a6b1f70af1ee8155cd4f8633558902ff917bd00e00dff5f1791d92ac249c1166",
+      "packet_frames": 1024,
+      "packets": {
+        "first_interval_us": 50,
+        "receipt_minus_estimated_packet_end_us": {
+          "minimum": -21388,
+          "median": -21341.0,
+          "maximum": -13729
+        },
+        "callbacks": 1406,
+        "frames": 1439744,
+        "callbacks_per_s": 46.86666666666667,
+        "interval_us": {
+          "p95": 21497,
+          "maximum": 28910
+        },
+        "tap_wall_us": {
+          "p95": 41,
+          "maximum": 206
+        },
+        "tap_ms_per_second": 1.5083333333333333,
+        "tap_over_packet_period": 0
+      },
+      "process_sample_s": 29.014,
+      "process_cpu_percent": 333.39
+    }
+  }
+}

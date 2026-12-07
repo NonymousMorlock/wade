@@ -314,4 +314,4 @@ how long older input remains represented during recovery.
 
 The [native lookbehind study](LOOKBEHIND_RESULTS.md) measures the input history available at each worker read. It checks full 3 ms substep coverage and callback age separately for playback and named loopback at 30 Hz.
 
-The [sustained playback comparison](PLAYBACK_LOOKBEHIND_RESULTS.md) verifies 60 ms in-app music lookbehind across fresh starts, seek and restart. Microphone capture uses 80 ms.
+The [sustained playback comparison](PLAYBACK_LOOKBEHIND_RESULTS.md) verifies 60 ms in-app music lookbehind across fresh starts, seek and restart. Microphone capture uses 80 ms. The [Linux capture packet comparison](CAPTURE_PACKET_RESULTS.md) measures 1,024- and 2,048-frame recorder delivery at that same setting.
