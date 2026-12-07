@@ -1,0 +1,329 @@
+{
+  "libraries": {
+    "libwade_audio.so": "a4bebd52921b3e907519899c725f91dcd0f0158db7d7432291a2eb35cc4afb67",
+    "libwade_fluid.so": "e65e03faa037d3ab9cf848f6d29053bf14c857af78c8cbd6d38db3cde983be27"
+  },
+  "trials": {
+    "fixture-reset": {
+      "batches": 430,
+      "steps": 4777,
+      "missing": 0,
+      "rebases": 5,
+      "skipped_us": 1011737,
+      "events": [
+        {
+          "frame": 101,
+          "injected_us": 138000,
+          "wake_late_us": 138685,
+          "decision": "rebase",
+          "trial_missing": -1,
+          "prior_epoch": 1,
+          "sampled_epoch": 0,
+          "skipped_us": 138685,
+          "batches_to_deadline": 1,
+          "recovery_us": 16441,
+          "peak_finish_debt_us": 0,
+          "peak_callback_age_at_copy_us": 58798
+        },
+        {
+          "frame": 176,
+          "injected_us": 213000,
+          "wake_late_us": 212953,
+          "decision": "rebase",
+          "trial_missing": -1,
+          "prior_epoch": 1,
+          "sampled_epoch": 0,
+          "skipped_us": 212953,
+          "batches_to_deadline": 1,
+          "recovery_us": 20776,
+          "peak_finish_debt_us": 0,
+          "peak_callback_age_at_copy_us": 66086
+        },
+        {
+          "frame": 251,
+          "injected_us": 300000,
+          "wake_late_us": 300043,
+          "decision": "rebase",
+          "trial_missing": -1,
+          "prior_epoch": 1,
+          "sampled_epoch": 0,
+          "skipped_us": 300044,
+          "batches_to_deadline": 1,
+          "recovery_us": 15554,
+          "peak_finish_debt_us": 0,
+          "peak_callback_age_at_copy_us": 60907
+        },
+        {
+          "frame": 326,
+          "injected_us": 180000,
+          "wake_late_us": 180038,
+          "decision": "rebase",
+          "trial_missing": -1,
+          "prior_epoch": 1,
+          "sampled_epoch": 0,
+          "skipped_us": 180039,
+          "batches_to_deadline": 1,
+          "recovery_us": 22341,
+          "peak_finish_debt_us": 0,
+          "peak_callback_age_at_copy_us": 63712
+        },
+        {
+          "frame": 401,
+          "injected_us": 180000,
+          "wake_late_us": 180016,
+          "decision": "rebase",
+          "trial_missing": -1,
+          "prior_epoch": 2,
+          "sampled_epoch": 0,
+          "skipped_us": 180016,
+          "batches_to_deadline": 1,
+          "recovery_us": 14264,
+          "peak_finish_debt_us": 0,
+          "peak_callback_age_at_copy_us": 55613
+        }
+      ],
+      "forcing_steps": 4777,
+      "forcing_sha256": "32ca2ab24ffab03919b2fb7f270177a968c0c40437989447d2f80d9e18db0e13",
+      "snapshots_compared": 430,
+      "first_snapshot": 1,
+      "last_snapshot": 430,
+      "trace_sha256": "3fb4304e0c17dcce446b5c300d12810333cd1bd36e087c07ac6ac3373025c2c8"
+    },
+    "fixture-covered": {
+      "batches": 430,
+      "steps": 4777,
+      "missing": 0,
+      "rebases": 3,
+      "skipped_us": 660119,
+      "events": [
+        {
+          "frame": 101,
+          "injected_us": 138000,
+          "wake_late_us": 138123,
+          "decision": "retain",
+          "trial_missing": 0,
+          "prior_epoch": 1,
+          "sampled_epoch": 1,
+          "skipped_us": 0,
+          "batches_to_deadline": 10,
+          "recovery_us": 194528,
+          "peak_finish_debt_us": 120618,
+          "peak_callback_age_at_copy_us": 197606
+        },
+        {
+          "frame": 176,
+          "injected_us": 213000,
+          "wake_late_us": 213069,
+          "decision": "retain",
+          "trial_missing": 0,
+          "prior_epoch": 1,
+          "sampled_epoch": 1,
+          "skipped_us": 0,
+          "batches_to_deadline": 19,
+          "recovery_us": 412544,
+          "peak_finish_debt_us": 197337,
+          "peak_callback_age_at_copy_us": 274325
+        },
+        {
+          "frame": 251,
+          "injected_us": 300000,
+          "wake_late_us": 300061,
+          "decision": "rebase",
+          "trial_missing": -1,
+          "prior_epoch": 1,
+          "sampled_epoch": 0,
+          "skipped_us": 300062,
+          "batches_to_deadline": 1,
+          "recovery_us": 18060,
+          "peak_finish_debt_us": 0,
+          "peak_callback_age_at_copy_us": 61775
+        },
+        {
+          "frame": 326,
+          "injected_us": 180000,
+          "wake_late_us": 180022,
+          "decision": "rebase",
+          "trial_missing": 3,
+          "prior_epoch": 1,
+          "sampled_epoch": 2,
+          "skipped_us": 180025,
+          "batches_to_deadline": 1,
+          "recovery_us": 22669,
+          "peak_finish_debt_us": 0,
+          "peak_callback_age_at_copy_us": 64024
+        },
+        {
+          "frame": 401,
+          "injected_us": 180000,
+          "wake_late_us": 180029,
+          "decision": "rebase",
+          "trial_missing": 0,
+          "prior_epoch": 2,
+          "sampled_epoch": 3,
+          "skipped_us": 180032,
+          "batches_to_deadline": 1,
+          "recovery_us": 14283,
+          "peak_finish_debt_us": 0,
+          "peak_callback_age_at_copy_us": 55645
+        }
+      ],
+      "forcing_steps": 4777,
+      "forcing_sha256": "40fa7b38463f386fc3ee694680c157d29ba50d3975fa59352efbfa8ed7f5b234",
+      "snapshots_compared": 430,
+      "first_snapshot": 1,
+      "last_snapshot": 430,
+      "trace_sha256": "5cc80ef9c6ec32ed36056a82463179bca87ed1c927bdc671d9ebcfb3c190b86c"
+    },
+    "fixture-expiry": {
+      "batches": 120,
+      "steps": 1333,
+      "missing": 0,
+      "rebases": 1,
+      "skipped_us": 165207,
+      "events": [
+        {
+          "frame": 101,
+          "injected_us": 165000,
+          "wake_late_us": 165202,
+          "decision": "rebase",
+          "trial_missing": 3,
+          "prior_epoch": 1,
+          "sampled_epoch": 1,
+          "skipped_us": 165207,
+          "batches_to_deadline": 1,
+          "recovery_us": 13921,
+          "peak_finish_debt_us": 0,
+          "peak_callback_age_at_copy_us": 593361
+        }
+      ],
+      "forcing_steps": 1333,
+      "forcing_sha256": "b4462f80692c8864990ff9ed99d53112e3bbbbb8a27338f52580246b52ba7abe",
+      "snapshots_compared": 120,
+      "first_snapshot": 1,
+      "last_snapshot": 120,
+      "trace_sha256": "ff9a8b5228428e221d2137814dbea0ade513ed9e03e25327861c3cee5df0d357"
+    },
+    "music-reset": {
+      "batches": 538,
+      "steps": 5977,
+      "missing": 27,
+      "rebases": 3,
+      "skipped_us": 650636,
+      "events": [
+        {
+          "frame": 101,
+          "injected_us": 138000,
+          "wake_late_us": 137705,
+          "decision": "rebase",
+          "trial_missing": -1,
+          "prior_epoch": 6,
+          "sampled_epoch": 0,
+          "skipped_us": 137706,
+          "batches_to_deadline": 1,
+          "recovery_us": 21588,
+          "peak_finish_debt_us": 0,
+          "peak_callback_age_at_copy_us": 58373
+        },
+        {
+          "frame": 176,
+          "injected_us": 213000,
+          "wake_late_us": 212974,
+          "decision": "rebase",
+          "trial_missing": -1,
+          "prior_epoch": 6,
+          "sampled_epoch": 0,
+          "skipped_us": 212975,
+          "batches_to_deadline": 1,
+          "recovery_us": 20596,
+          "peak_finish_debt_us": 0,
+          "peak_callback_age_at_copy_us": 60398
+        },
+        {
+          "frame": 251,
+          "injected_us": 300000,
+          "wake_late_us": 299955,
+          "decision": "rebase",
+          "trial_missing": -1,
+          "prior_epoch": 6,
+          "sampled_epoch": 0,
+          "skipped_us": 299955,
+          "batches_to_deadline": 1,
+          "recovery_us": 20756,
+          "peak_finish_debt_us": 0,
+          "peak_callback_age_at_copy_us": 66666
+        }
+      ],
+      "scene_window": {
+        "seconds": 10.000348,
+        "worker_all_batches": 280,
+        "scene_fps": 29.998956036329933,
+        "native_delivery_to_scene_p95_ms": 111.289,
+        "worker_headroom": 0.35552662595092677,
+        "new_missing_steps": 0,
+        "aot_sha256": "08cc290e93219648fc159dc7cfc5c838c8fbba5f930f3ae9eebf5dfd58c23e62"
+      },
+      "trace_sha256": "f7b9125a4e65e7246bef2ffe49ac34917f2d736f92983f9133058e61b6be3b45"
+    },
+    "music-covered": {
+      "batches": 570,
+      "steps": 6333,
+      "missing": 30,
+      "rebases": 1,
+      "skipped_us": 300302,
+      "events": [
+        {
+          "frame": 101,
+          "injected_us": 138000,
+          "wake_late_us": 138311,
+          "decision": "retain",
+          "trial_missing": 0,
+          "prior_epoch": 6,
+          "sampled_epoch": 6,
+          "skipped_us": 0,
+          "batches_to_deadline": 12,
+          "recovery_us": 259866,
+          "peak_finish_debt_us": 125708,
+          "peak_callback_age_at_copy_us": 198890
+        },
+        {
+          "frame": 176,
+          "injected_us": 213000,
+          "wake_late_us": 213329,
+          "decision": "retain",
+          "trial_missing": 0,
+          "prior_epoch": 6,
+          "sampled_epoch": 6,
+          "skipped_us": 0,
+          "batches_to_deadline": 19,
+          "recovery_us": 414862,
+          "peak_finish_debt_us": 200579,
+          "peak_callback_age_at_copy_us": 277598
+        },
+        {
+          "frame": 251,
+          "injected_us": 300000,
+          "wake_late_us": 300302,
+          "decision": "rebase",
+          "trial_missing": -1,
+          "prior_epoch": 6,
+          "sampled_epoch": 0,
+          "skipped_us": 300302,
+          "batches_to_deadline": 1,
+          "recovery_us": 22085,
+          "peak_finish_debt_us": 0,
+          "peak_callback_age_at_copy_us": 61008
+        }
+      ],
+      "scene_window": {
+        "seconds": 10.000793,
+        "worker_all_batches": 290,
+        "scene_fps": 29.99762118863974,
+        "native_delivery_to_scene_p95_ms": 136.076,
+        "worker_headroom": 0.3387780881440099,
+        "new_missing_steps": 0,
+        "aot_sha256": "08cc290e93219648fc159dc7cfc5c838c8fbba5f930f3ae9eebf5dfd58c23e62"
+      },
+      "trace_sha256": "686f5a92e8bddecaba7fc53cbdb1bca83fa28306893606a019f1a91f03b2ba16"
+    }
+  }
+}

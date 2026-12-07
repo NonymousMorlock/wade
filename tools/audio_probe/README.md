@@ -297,3 +297,7 @@ The [catch-up replay](CATCHUP_RESULTS.md) compares clock resets with recovery
 from the native input history. It uses recorded batch costs, validates the
 resulting forcing and particle trajectories, and reports skipped input and
 deadline debt for isolated and clustered stalls.
+
+The [live worker catch-up trial](WORKER_CATCHUP_RESULTS.md) exercises the opt-in
+250 ms policy under timed Flutter playback stalls. It measures recovery and input
+age and checks applied forcing and particle snapshots in controlled worker runs.
