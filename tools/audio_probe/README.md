@@ -292,3 +292,8 @@ The [sustained default-worker profile](DEFAULT_PROFILE_RESULTS.md) measures
 playback and loopback capture with the ordinary four-thread solver. Its
 assessment checks headroom, deadline debt, covered input and skipped audio
 time using the app's window reports.
+
+The [catch-up replay](CATCHUP_RESULTS.md) compares clock resets with recovery
+from the native input history. It uses recorded batch costs, validates the
+resulting forcing and particle trajectories, and reports skipped input and
+deadline debt for isolated and clustered stalls.
