@@ -15,6 +15,7 @@ import 'package:wade_fluid/src/native_audio.dart';
 class FluidWorker {
   new({
     this.stepsPerBatch,
+    this.tracePath,
     this.audioLookbehindMicros = 80000,
     this.execution = FluidExecution.isolate,
   });
@@ -22,6 +23,9 @@ class FluidWorker {
   /// Null retains the 30 Hz cadence (100 substeps per nine deadlines).
   /// An explicit 1–12 steps selects a uniform batch; physics stays at 3 ms.
   final int? stepsPerBatch;
+
+  /// Optional exclusive output file for Linux batch timing diagnostics.
+  final String? tracePath;
   final int audioLookbehindMicros;
   final FluidExecution execution;
   final _events = StreamController<FluidSnapshot>.broadcast(sync: true);
@@ -63,6 +67,7 @@ class FluidWorker {
         stepsPerBatch ?? 0,
         audioLookbehindMicros,
         execution.index,
+        tracePath ?? '',
       ],
       onError: _port.sendPort,
       onExit: _port.sendPort,
@@ -244,6 +249,8 @@ void _entry(List<Object> arguments) {
   final port = ReceivePort();
   final binding = Bindings(arguments[0] as String);
   final engine = _Engine(binding, FluidExecution.values[arguments[4] as int]);
+  final path = arguments[5] as String;
+  final trace = path.isEmpty ? null : _BatchTrace(path);
   final drive = DriveBuffer();
   NativeAudio? nativeAudio;
   var audio = false;
@@ -277,23 +284,39 @@ void _entry(List<Object> arguments) {
   void schedule() {
     final begin = baseline + elapsed(frame);
     final deadline = baseline + elapsed(frame + 1);
+    final armed = Timeline.now;
     final delay = Duration(
-      microseconds: (begin - Timeline.now).clamp(0, quantumMicros + 1),
+      microseconds: (begin - armed).clamp(0, quantumMicros + 1),
     );
     timer = Timer(delay, () {
       if (!alive || !running) return;
-      final wakeMicros = (Timeline.now - begin).clamp(0, 1 << 62);
+      final woke = Timeline.now;
+      final wakeMicros = (woke - begin).clamp(0, 1 << 62);
       if (wakeMicros > worstWakeMicros) worstWakeMicros = wakeMicros;
-      if (audio && Timeline.now - begin > 120000) {
-        // Preserve every physical substep, but stop chasing stale wall-clock
-        // input after overload. Report this explicit clock discontinuity;
-        // lost wall time is not simulated or hidden as catch-up.
-        baseline = Timeline.now - elapsed(frame);
-        ++driveClockResyncs;
-        schedule();
-        return;
-      }
       try {
+        if (audio && woke - begin > 120000) {
+          // Preserve every physical substep, but stop chasing stale wall-clock
+          // input after overload. Report this explicit clock discontinuity;
+          // lost wall time is not simulated or hidden as catch-up.
+          final rebased = Timeline.now;
+          trace?.record(
+            generation,
+            frame,
+            0,
+            begin,
+            deadline,
+            armed,
+            woke,
+            rebased,
+            rebased,
+            rebased,
+            rebased,
+          );
+          baseline = rebased - elapsed(frame);
+          ++driveClockResyncs;
+          schedule();
+          return;
+        }
         final before = Timeline.now;
         ++frame;
         final target = batchSteps == 0
@@ -329,7 +352,8 @@ void _entry(List<Object> arguments) {
               ? baseline + (target - 1) * 3000 - lookbehindMicros + 1500
               : 0;
         }
-        engine.advance(target - previous, audio: audio);
+        final advanceStart = trace == null ? 0 : Timeline.now;
+        engine.advance(target - previous, audio: audio, timing: trace?.native);
         final copyStart = Timeline.now;
         engine.copy();
         sampleMicros = Timeline.now;
@@ -341,6 +365,19 @@ void _entry(List<Object> arguments) {
         if (workMicros > worstWorkMicros) worstWorkMicros = workMicros;
         if (debtMicros > worstDebtMicros) worstDebtMicros = debtMicros;
         debtMs = debtMicros / 1000;
+        trace?.record(
+          generation,
+          frame,
+          target - previous,
+          begin,
+          deadline,
+          armed,
+          woke,
+          before,
+          advanceStart,
+          copyStart,
+          sampleMicros,
+        );
         schedule();
       } on Object catch (error, stack) {
         running = false;
@@ -372,6 +409,7 @@ void _entry(List<Object> arguments) {
           throw StateError('Configure the fluid before requesting a snapshot');
         }
         final info = engine.info.ref;
+        final sendStart = trace == null ? 0 : Timeline.now;
         output.send([
           'frame',
           id,
@@ -404,6 +442,7 @@ void _entry(List<Object> arguments) {
           engine.threadStats[2],
           engine.threadStats[4],
         ]);
+        if (trace != null) trace.transferMicros += Timeline.now - sendStart;
         return;
       }
       timer?.cancel();
@@ -419,6 +458,7 @@ void _entry(List<Object> arguments) {
           );
         }
         ++generation;
+        if (trace != null) trace.transferMicros = 0;
         nativeMissing = 0;
         driveCallbackMicros = driveSourceFrame = driveEpoch = 0;
         driveClockResyncs = 0;
@@ -446,6 +486,7 @@ void _entry(List<Object> arguments) {
         running = false;
         engine.dispose();
         nativeAudio?.dispose();
+        trace?.close();
         output.send(['ack', id]);
         port.close();
         return;
@@ -508,11 +549,19 @@ final class _Engine implements Finalizable {
     _finalizer.attach(this, handle, detach: this);
   }
 
-  void advance(int steps, {required bool audio}) {
-    if ((audio
-            ? binding.advanceDriven(handle, steps, drive)
-            : binding.advance(handle, steps)) !=
-        0) {
+  void advance(int steps, {required bool audio, Pointer<Int64>? timing}) {
+    final status = timing != null
+        ? binding.advanceTimed(
+            handle,
+            steps,
+            audio ? drive : nullptr,
+            timing,
+            4,
+          )
+        : audio
+        ? binding.advanceDriven(handle, steps, drive)
+        : binding.advance(handle, steps);
+    if (status != 0) {
       throw StateError('Native fluid step failed; check the native console');
     }
   }
@@ -546,5 +595,92 @@ final class _Engine implements Finalizable {
       ..free(drive)
       ..free(driveMetadata)
       ..free(threadStats);
+  }
+}
+
+// Store 32 events at a time (about one second at the retained cadence).
+// Flush each rebase immediately. Slow file writes appear in the following
+// event's inherited lateness. A forced exit can lose only the trailing block.
+final class _BatchTrace implements Finalizable {
+  factory(String path) {
+    final file = File(path)..createSync(exclusive: true);
+    final stream = file.openSync(mode: FileMode.writeOnly);
+    try {
+      stream.writeStringSync(
+        'generation,frame,steps,begin_us,deadline_us,armed_us,woke_us,'
+        'before_us,advance_us,copy_us,done_us,solver_ns,solver_cpu_ns,'
+        'release_ns,release_cpu_ns,transfer_us,previous_trace_us\n',
+      );
+      return _BatchTrace._(stream);
+    } on Object {
+      stream.closeSync();
+      rethrow;
+    }
+  }
+
+  new _(this.stream) {
+    _finalizer.attach(this, native.cast(), detach: this);
+  }
+
+  static final _finalizer = NativeFinalizer(calloc.nativeFree);
+  final RandomAccessFile stream;
+  final Pointer<Int64> native = calloc<Int64>(4);
+  final buffer = StringBuffer();
+  int rows = 0;
+  int transferMicros = 0;
+  int previousTraceMicros = 0;
+
+  void record(
+    int generation,
+    int frame,
+    int steps,
+    int begin,
+    int deadline,
+    int armed,
+    int woke,
+    int before,
+    int advance,
+    int copy,
+    int done,
+  ) {
+    final start = Timeline.now;
+    buffer.writeln(
+      [
+        generation,
+        frame,
+        steps,
+        begin,
+        deadline,
+        armed,
+        woke,
+        before,
+        advance,
+        copy,
+        done,
+        if (steps == 0) ...const [0, 0, 0, 0] else
+          for (var i = 0; i < 4; i++) native[i],
+        transferMicros,
+        previousTraceMicros,
+      ].join(','),
+    );
+    transferMicros = 0;
+    if (++rows == 32 || steps == 0) flush();
+    previousTraceMicros = Timeline.now - start;
+  }
+
+  void flush() {
+    stream.writeStringSync(buffer.toString());
+    rows = 0;
+    buffer.clear();
+  }
+
+  void close() {
+    try {
+      flush();
+    } finally {
+      _finalizer.detach(this);
+      calloc.free(native);
+      stream.closeSync();
+    }
   }
 }

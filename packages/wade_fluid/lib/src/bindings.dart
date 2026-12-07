@@ -58,6 +58,24 @@ class Bindings {
       >('wade_advance_driven');
   late final int Function(
     Pointer<Void>,
+    int,
+    Pointer<Double>,
+    Pointer<Int64>,
+    int,
+  )
+  advanceTimed = library
+      .lookupFunction<
+        Int32 Function(
+          Pointer<Void>,
+          Uint32,
+          Pointer<Double>,
+          Pointer<Int64>,
+          Uint32,
+        ),
+        int Function(Pointer<Void>, int, Pointer<Double>, Pointer<Int64>, int)
+      >('wade_advance_timed');
+  late final int Function(
+    Pointer<Void>,
     Pointer<NativeSnapshot>,
     Pointer<Uint8>,
     int,

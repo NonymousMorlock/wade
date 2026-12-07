@@ -1,4 +1,6 @@
 // Opt-in trial entry point; ordinary app entry points keep the 30 Hz worker.
+import 'dart:io';
+
 import 'package:wade/app/app.dart';
 import 'package:wade/bootstrap.dart';
 import 'package:wade_fluid/wade_fluid.dart';
@@ -45,6 +47,7 @@ Future<void> main(List<String> arguments) async {
   await bootstrap(
     () => App(
       worker: FluidWorker(
+        tracePath: Platform.environment['WADE_WORKER_TRACE'],
         stepsPerBatch: steps == 0 ? null : steps,
         audioLookbehindMicros: lookbehind,
         execution: FluidExecution.values[execution],

@@ -100,6 +100,8 @@ class IntegrationMetrics {
             : null;
         final report = {
           'seconds': seconds,
+          'worker_sample_us': snapshot?.sampleMicros,
+          'worker_batch': snapshot?.workerBatches,
           'scene_fps': _ticks / seconds,
           'snapshot_hz': _snapshots / seconds,
           'simulation_s': snapshot?.time,

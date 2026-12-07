@@ -4,11 +4,15 @@ import 'package:wade_fluid/src/model.dart';
 class FluidWorker {
   new({
     this.stepsPerBatch,
+    this.tracePath,
     this.audioLookbehindMicros = 80000,
     this.execution = FluidExecution.isolate,
   });
 
   final int? stepsPerBatch;
+
+  /// Optional exclusive output file for Linux batch timing diagnostics.
+  final String? tracePath;
   final int audioLookbehindMicros;
   final FluidExecution execution;
 
