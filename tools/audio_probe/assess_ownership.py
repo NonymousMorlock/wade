@@ -18,7 +18,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def summarize(root):
+def summarize(root, *, check_worktree=True):
     manifest = json.loads((root / 'manifest.json').read_text())
     if not manifest.get('completed'):
         raise ValueError(f'Incomplete trial: {root}')
@@ -27,7 +27,7 @@ def summarize(root):
     for name, digest in manifest['source_sha256'].items():
         if sha(root / 'measured-source' / name) != digest:
             raise ValueError(f'Changed measured source: {name}')
-        if sha(Path(name)) != digest:
+        if check_worktree and sha(Path(name)) != digest:
             raise ValueError(f'Runtime changed since measurement: {name}')
     audio, metrics = [], []
     source = session = None
