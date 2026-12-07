@@ -7,6 +7,10 @@
 #include <cstring>
 #include <dlfcn.h>
 #include <mutex>
+#ifdef WADE_AUDIO_TRACE_HISTORY
+#include <cinttypes>
+#include <cstdio>
+#endif
 
 namespace {
 constexpr double pi = 3.14159265358979323846;
@@ -198,7 +202,7 @@ void wade_audio_stats(WadeAudioStats* output) {
 }
 int wade_audio_sample(int64_t start, uint32_t steps, double* output, int64_t* meta) {
   if (!steps || steps > 12 || !output || !meta) return -1;
-  std::lock_guard<std::mutex> guard(mutex);
+  std::unique_lock<std::mutex> guard(mutex);
   std::fill(meta, meta + 4, 0);
   int missing = 0;
   for (uint32_t s = 0; s < steps; ++s) {
@@ -226,6 +230,17 @@ int wade_audio_sample(int64_t start, uint32_t steps, double* output, int64_t* me
       meta[3] = stats.epoch;
     }
   }
+#ifdef WADE_AUDIO_TRACE_HISTORY
+  // All complete bins in this epoch are contiguous. These bounds describe
+  // exactly what this read could use, even if its final substep was missing.
+  const auto first = count ? bins[(write - count + capacity) % capacity].time : 0;
+  const auto end = count ? bins[(write - 1 + capacity) % capacity].time + 3000 : 0;
+  const auto epoch = stats.epoch;
+  guard.unlock();
+  std::fprintf(stderr, "WADE_AUDIO_HISTORY %" PRId64 ",%u,%" PRIu64
+               ",%" PRId64 ",%" PRId64 ",%d,%" PRId64 "\n",
+               start, steps, epoch, first, end, missing, meta[1]);
+#endif
   return missing;
 }
 int wade_audio_probe(const float* pcm, uint32_t frames, uint32_t channels, int64_t arrival) {
