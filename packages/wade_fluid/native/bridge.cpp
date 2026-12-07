@@ -29,10 +29,17 @@ struct IdleThreads {
 };
 }
 
+#ifdef WADE_PHASE_PROBE
+#include "phase_trace.h"
+#endif
+
 struct FluidState {
     World physics;
     uint64_t step = 0;
     Metrics metrics;
+#ifdef WADE_PHASE_PROBE
+    PhaseTrace trace{physics.c};
+#endif
     explicit FluidState(const Config& c) : physics(c) {}
 };
 
@@ -84,6 +91,10 @@ static int32_t advance(FluidState* world, uint32_t steps, const double* accelera
         for (uint32_t i = 0; i < steps; ++i) {
             if (world->step == settleSteps) p.beginExperiment();
             const double t = (double(world->step)-settleSteps)*p.c.dt;
+#ifdef WADE_PHASE_PROBE
+            StepObservation observed;
+            const double applied =
+#endif
             p.step(t, acceleration ? acceleration+i : nullptr);
             ++world->step;
             world->metrics = measure(*p.fluid, p.c);
@@ -92,6 +103,9 @@ static int32_t advance(FluidState* world, uint32_t steps, const double* accelera
                 p.pressure->getValue<unsigned>(TimeStepDFSPH::SOLVER_ITERATIONS_V) >= 200 ||
                 p.visc->getValue<unsigned>(Viscosity_Weiler2018::ITERATIONS) >= 200)
                 throw std::runtime_error("Containment or iteration guard failed");
+#ifdef WADE_PHASE_PROBE
+            world->trace.step(observed, world->step, i, steps, applied, p);
+#endif
         }
         return 0;
     } catch (const std::exception& e) {
@@ -115,6 +129,9 @@ static int32_t snapshot(FluidState* world, WadeSnapshot* info,
         particles[i] = {float(pos.x()), float(pos.y()), float(pos.z()),
             float(p.fluid->getVelocity(i).norm()), p.fluid->getParticleId(i)};
     }
+#ifdef WADE_PHASE_PROBE
+    if (!world->trace.snapshot(*info, particles)) return -1;
+#endif
     return 0;
 }
 
