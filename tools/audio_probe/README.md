@@ -311,3 +311,5 @@ The [clustered-stall comparison](CLUSTERED_STALL_RESULTS.md) applies two
 closely spaced timer holds in the running worker. It joins each Scene tick
 to the snapshot it used, including repeated ticks during a stall, to measure
 how long older input remains represented during recovery.
+
+The [native lookbehind study](LOOKBEHIND_RESULTS.md) measures the input history available at each worker read. It checks full 3 ms substep coverage and callback age separately for playback and named loopback at 30 Hz.
