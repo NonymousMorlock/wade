@@ -27,7 +27,20 @@ Future<void> main(List<String> args) async {
     (5, FluidExecution.nativeThreadRetained),
   ];
   for (final (batchSteps, execution) in cases) {
-    final worker = FluidWorker(stepsPerBatch: batchSteps, execution: execution);
+    // Optional second argument captures the exact-cadence direct lifecycle,
+    // including the partial block that is flushed by a clean worker close.
+    final trace =
+        args.length == 2 &&
+            batchSteps == null &&
+            execution == FluidExecution.isolate
+        ? File(args[1])
+        : null;
+    final worker = FluidWorker(
+      stepsPerBatch: batchSteps,
+      execution: execution,
+      tracePath: trace?.path,
+    );
+    var finalBatch = 0;
     final received = <FluidSnapshot>[];
     final errors = <Object>[];
     final sub = worker.snapshots.listen(received.add, onError: errors.add);
@@ -134,10 +147,44 @@ Future<void> main(List<String> args) async {
         resumed.step > 0 && resumed.step < 100,
         'Resume accumulated pause debt',
       );
+      if (trace != null) {
+        await worker.setRunning(running: false);
+        finalBatch = (await pull()).workerBatches;
+      }
       frames += received.length;
     } finally {
       await worker.close();
       await sub.cancel();
+    }
+    if (trace != null) {
+      final rows = (await trace.readAsLines())
+          .skip(1)
+          .map((line) => line.split(','));
+      require(
+        rows.first.first == '1' && rows.last.first == '2',
+        'Missing trace generation',
+      );
+      require(
+        int.parse(rows.last[1]) == finalBatch && finalBatch > 0,
+        'Lost final trace block',
+      );
+      final size = await trace.length();
+      final duplicate = FluidWorker(tracePath: trace.path);
+      var refused = false;
+      try {
+        await duplicate.start(path);
+      } on Object catch (error) {
+        if (error is! StateError || !error.toString().contains('File exists')) {
+          rethrow;
+        }
+        refused = true;
+      } finally {
+        await duplicate.close();
+      }
+      require(
+        refused && await trace.length() == size,
+        'Existing trace was overwritten',
+      );
     }
     require(errors.isEmpty, 'Unexpected shutdown errors: $errors');
   }
