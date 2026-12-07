@@ -301,3 +301,8 @@ deadline debt for isolated and clustered stalls.
 The [live worker catch-up trial](WORKER_CATCHUP_RESULTS.md) exercises the opt-in
 250 ms policy under timed Flutter playback stalls. It measures recovery and input
 age and checks applied forcing and particle snapshots in controlled worker runs.
+
+The [sustained catch-up comparison](SUSTAINED_CATCHUP_RESULTS.md) measures
+natural wake delays in playback and named loopback capture. The untraced
+worker reports how many late batches consumed covered input. The comparison
+includes skipped input time, callback age, deadline debt and headroom.
