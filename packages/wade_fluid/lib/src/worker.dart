@@ -16,6 +16,8 @@ class FluidWorker {
   new({
     this.stepsPerBatch,
     this.tracePath,
+    this.coveredAudioCatchUp = false,
+    this.nativeAudioWakeDelays = const {},
     this.audioLookbehindMicros = 80000,
     this.execution = FluidExecution.isolate,
   });
@@ -26,6 +28,13 @@ class FluidWorker {
 
   /// Optional exclusive output file for Linux batch timing diagnostics.
   final String? tracePath;
+
+  /// Allow fully covered native audio batches up to 250 ms late in one epoch.
+  final bool coveredAudioCatchUp;
+
+  /// Probe only. Delay the first wake for each one-based physical batch
+  /// until this many microseconds after its scheduled start, once per world.
+  final Map<int, int> nativeAudioWakeDelays;
   final int audioLookbehindMicros;
   final FluidExecution execution;
   final _events = StreamController<FluidSnapshot>.broadcast(sync: true);
@@ -46,6 +55,7 @@ class FluidWorker {
   Future<void> start([String? libraryPath]) async {
     final steps = stepsPerBatch;
     if ((steps != null && (steps < 1 || steps > 12)) ||
+        nativeAudioWakeDelays.entries.any((e) => e.key < 1 || e.value <= 0) ||
         audioLookbehindMicros < 0 ||
         audioLookbehindMicros > 768000) {
       throw ArgumentError('Invalid fluid worker timing');
@@ -68,6 +78,8 @@ class FluidWorker {
         audioLookbehindMicros,
         execution.index,
         tracePath ?? '',
+        coveredAudioCatchUp,
+        Map<int, int>.of(nativeAudioWakeDelays),
       ],
       onError: _port.sendPort,
       onExit: _port.sendPort,
@@ -250,7 +262,12 @@ void _entry(List<Object> arguments) {
   final binding = Bindings(arguments[0] as String);
   final engine = _Engine(binding, FluidExecution.values[arguments[4] as int]);
   final path = arguments[5] as String;
-  final trace = path.isEmpty ? null : _BatchTrace(path);
+  final catchUp = arguments[6] as bool;
+  final wakeDelays = arguments[7] as Map<int, int>;
+  final trace = path.isEmpty
+      ? null
+      : _BatchTrace(path, inputs: catchUp || wakeDelays.isNotEmpty);
+  var lastDelayedFrame = 0;
   final drive = DriveBuffer();
   NativeAudio? nativeAudio;
   var audio = false;
@@ -285,8 +302,15 @@ void _entry(List<Object> arguments) {
     final begin = baseline + elapsed(frame);
     final deadline = baseline + elapsed(frame + 1);
     final armed = Timeline.now;
+    final next = frame + 1;
+    final injection = useNativeAudio && lastDelayedFrame != next
+        ? wakeDelays[next] ?? 0
+        : 0;
     final delay = Duration(
-      microseconds: (begin - armed).clamp(0, quantumMicros + 1),
+      microseconds: (begin + injection - armed).clamp(
+        0,
+        quantumMicros + 1 + injection,
+      ),
     );
     timer = Timer(delay, () {
       if (!alive || !running) return;
@@ -294,10 +318,30 @@ void _entry(List<Object> arguments) {
       final wakeMicros = (woke - begin).clamp(0, 1 << 62);
       if (wakeMicros > worstWakeMicros) worstWakeMicros = wakeMicros;
       try {
-        if (audio && woke - begin > 120000) {
-          // Preserve every physical substep, but stop chasing stale wall-clock
-          // input after overload. Report this explicit clock discontinuity;
-          // lost wall time is not simulated or hidden as catch-up.
+        if (injection > 0) lastDelayedFrame = next;
+        final before = Timeline.now;
+        final target = batchSteps == 0 ? (next * 100) ~/ 9 : next * batchSteps;
+        final previous = batchSteps == 0
+            ? (frame * 100) ~/ 9
+            : frame * batchSteps;
+        final count = target - previous;
+        final request = baseline + previous * 3000 - lookbehindMicros;
+        final late = audio && wakeMicros > 120000;
+        final priorEpoch = driveEpoch;
+        var missing = -1;
+        if (useNativeAudio &&
+            (!late || (catchUp && wakeMicros <= 250000 && priorEpoch != 0))) {
+          missing = nativeAudio!.sample(
+            request,
+            count,
+            engine.drive,
+            engine.driveMetadata,
+          );
+          if (missing < 0) throw StateError('Native audio sampling failed');
+        }
+        // The native tap clears its entire history on an epoch change. Both
+        // coverage and epoch come from the same locked read as the forces.
+        if (late && (missing != 0 || engine.driveMetadata[3] != priorEpoch)) {
           final rebased = Timeline.now;
           trace?.record(
             generation,
@@ -311,28 +355,19 @@ void _entry(List<Object> arguments) {
             rebased,
             rebased,
             rebased,
+            injection: injection,
+            request: request,
+            priorEpoch: priorEpoch,
+            missing: missing,
+            metadata: missing < 0 ? null : engine.driveMetadata,
           );
           baseline = rebased - elapsed(frame);
           ++driveClockResyncs;
           schedule();
           return;
         }
-        final before = Timeline.now;
-        ++frame;
-        final target = batchSteps == 0
-            ? (frame * 100) ~/ 9
-            : frame * batchSteps;
-        final previous = batchSteps == 0
-            ? ((frame - 1) * 100) ~/ 9
-            : target - batchSteps;
+        frame = next;
         if (useNativeAudio) {
-          final missing = nativeAudio!.sample(
-            baseline + previous * 3000 - lookbehindMicros,
-            target - previous,
-            engine.drive,
-            engine.driveMetadata,
-          );
-          if (missing < 0) throw StateError('Native audio sampling failed');
           nativeMissing += missing;
           driveAcceleration = engine.drive[target - previous - 1];
           driveTimeMicros = engine.driveMetadata[0];
@@ -377,6 +412,12 @@ void _entry(List<Object> arguments) {
           advanceStart,
           copyStart,
           sampleMicros,
+          injection: injection,
+          request: request,
+          priorEpoch: priorEpoch,
+          missing: missing,
+          metadata: useNativeAudio ? engine.driveMetadata : null,
+          drive: useNativeAudio ? engine.drive : null,
         );
         schedule();
       } on Object catch (error, stack) {
@@ -458,6 +499,7 @@ void _entry(List<Object> arguments) {
           );
         }
         ++generation;
+        lastDelayedFrame = 0;
         if (trace != null) trace.transferMicros = 0;
         nativeMissing = 0;
         driveCallbackMicros = driveSourceFrame = driveEpoch = 0;
@@ -602,28 +644,41 @@ final class _Engine implements Finalizable {
 // Flush each rebase immediately. Slow file writes appear in the following
 // event's inherited lateness. A forced exit can lose only the trailing block.
 final class _BatchTrace implements Finalizable {
-  factory(String path) {
+  factory(String path, {required bool inputs}) {
     final file = File(path)..createSync(exclusive: true);
     final stream = file.openSync(mode: FileMode.writeOnly);
     try {
+      final inputColumns = inputs
+          ? [
+              'injection_us',
+              'request_us',
+              'prior_epoch',
+              'missing',
+              'epoch',
+              'callback_us',
+              for (var i = 0; i < 12; ++i) 'drive_bits_$i',
+            ]
+          : const <String>[];
       stream.writeStringSync(
         'generation,frame,steps,begin_us,deadline_us,armed_us,woke_us,'
         'before_us,advance_us,copy_us,done_us,solver_ns,solver_cpu_ns,'
-        'release_ns,release_cpu_ns,transfer_us,previous_trace_us\n',
+        'release_ns,release_cpu_ns,transfer_us,previous_trace_us'
+        "${inputColumns.isEmpty ? '' : ',${inputColumns.join(',')}'}\n",
       );
-      return _BatchTrace._(stream);
+      return _BatchTrace._(stream, inputs);
     } on Object {
       stream.closeSync();
       rethrow;
     }
   }
 
-  new _(this.stream) {
+  new _(this.stream, this.inputs) {
     _finalizer.attach(this, native.cast(), detach: this);
   }
 
   static final _finalizer = NativeFinalizer(calloc.nativeFree);
   final RandomAccessFile stream;
+  final bool inputs;
   final Pointer<Int64> native = calloc<Int64>(4);
   final buffer = StringBuffer();
   int rows = 0;
@@ -641,8 +696,14 @@ final class _BatchTrace implements Finalizable {
     int before,
     int advance,
     int copy,
-    int done,
-  ) {
+    int done, {
+    required int injection,
+    required int request,
+    required int priorEpoch,
+    required int missing,
+    required Pointer<Int64>? metadata,
+    Pointer<Double>? drive,
+  }) {
     final start = Timeline.now;
     buffer.writeln(
       [
@@ -661,6 +722,16 @@ final class _BatchTrace implements Finalizable {
           for (var i = 0; i < 4; i++) native[i],
         transferMicros,
         previousTraceMicros,
+        if (inputs) ...[
+          injection,
+          request,
+          priorEpoch,
+          missing,
+          metadata?[3] ?? 0,
+          metadata?[1] ?? 0,
+          for (var i = 0; i < 12; ++i)
+            if (i < steps && drive != null) drive.cast<Int64>()[i] else 0,
+        ],
       ].join(','),
     );
     transferMicros = 0;

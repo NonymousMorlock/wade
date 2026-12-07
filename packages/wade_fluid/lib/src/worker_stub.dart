@@ -5,6 +5,8 @@ class FluidWorker {
   new({
     this.stepsPerBatch,
     this.tracePath,
+    this.coveredAudioCatchUp = false,
+    this.nativeAudioWakeDelays = const {},
     this.audioLookbehindMicros = 80000,
     this.execution = FluidExecution.isolate,
   });
@@ -13,6 +15,8 @@ class FluidWorker {
 
   /// Optional exclusive output file for Linux batch timing diagnostics.
   final String? tracePath;
+  final bool coveredAudioCatchUp;
+  final Map<int, int> nativeAudioWakeDelays;
   final int audioLookbehindMicros;
   final FluidExecution execution;
 
