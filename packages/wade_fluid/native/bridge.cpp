@@ -4,6 +4,7 @@
 #include <atomic>
 #include <array>
 #include <sys/syscall.h>
+#include <time.h>
 #include <unistd.h>
 #include "owner.h"
 
@@ -67,7 +68,6 @@ static FluidState* createState(double nu, double amplitude, double frequency) {
 }
 
 static int32_t advance(FluidState* world, uint32_t steps, const double* acceleration) {
-    IdleThreads idle;
     if (!world || steps < 1 || steps > 12) return -1;
     // Validate the entire block before advancing any physical state.
     if (acceleration) for (uint32_t i = 0; i < steps; ++i)
@@ -179,7 +179,10 @@ WadeWorld* wade_create(double nu, double amplitude, double frequency) {
 static int32_t dispatchAdvance(WadeWorld* world, uint32_t steps, const double* acceleration) {
     if (!world) return -1;
     int32_t result = -1;
-    world->run([&] { result = advance(world->state, steps, acceleration); });
+    world->run([&] {
+        IdleThreads idle;
+        result = advance(world->state, steps, acceleration);
+    });
     return result;
 }
 
@@ -190,6 +193,43 @@ int32_t wade_advance(WadeWorld* world, uint32_t steps) {
 int32_t wade_advance_driven(WadeWorld* world, uint32_t steps, const double* acceleration) {
     if (!acceleration) return -1;
     return dispatchAdvance(world, steps, acceleration);
+}
+
+// Read paired clocks on the actual solver thread. Durations use differences
+// only; absolute native and Dart clock origins need not match.
+static int64_t nanos(clockid_t clock) {
+    timespec stamp{};
+    if (clock_gettime(clock, &stamp) != 0) return -1;
+    return int64_t(stamp.tv_sec) * 1000000000 + stamp.tv_nsec;
+}
+
+int32_t wade_advance_timed(WadeWorld* world, uint32_t steps, const double* acceleration,
+                           int64_t* times, uint32_t capacity) {
+    if (!world || !times || capacity < 4) return -1;
+    int32_t result = -1;
+    world->run([&] {
+        const auto start = nanos(CLOCK_MONOTONIC);
+        const auto cpu = nanos(CLOCK_THREAD_CPUTIME_ID);
+        int64_t solved, solverCpu;
+        {
+            IdleThreads idle;
+            result = advance(world->state, steps, acceleration);
+            solverCpu = nanos(CLOCK_THREAD_CPUTIME_ID);
+            solved = nanos(CLOCK_MONOTONIC);
+        }
+        const auto released = nanos(CLOCK_MONOTONIC);
+        const auto releaseCpu = nanos(CLOCK_THREAD_CPUTIME_ID);
+        if (start < 0 || cpu < 0 || solved < start || solverCpu < cpu ||
+            released < solved || releaseCpu < solverCpu) {
+            result = -1;
+            return;
+        }
+        times[0] = solved - start;
+        times[1] = solverCpu - cpu;
+        times[2] = released - solved;
+        times[3] = releaseCpu - solverCpu;
+    });
+    return result;
 }
 
 int32_t wade_snapshot(WadeWorld* world, WadeSnapshot* info,

@@ -30,6 +30,10 @@ int32_t wade_advance(WadeWorld* world, uint32_t steps);
 // One mean container acceleration (m/s²) per fixed substep. All values must be
 // finite and within [-6, 6]. Settling always ignores external forcing.
 int32_t wade_advance_driven(WadeWorld* world, uint32_t steps, const double* acceleration);
+// Diagnostic equivalent of advance (null input) or advance_driven. Four int64
+// nanoseconds: solver wall/calling-thread CPU, idle release wall/thread CPU.
+int32_t wade_advance_timed(WadeWorld* world, uint32_t steps, const double* acceleration,
+                           int64_t* times, uint32_t capacity);
 int32_t wade_snapshot(WadeWorld* world, WadeSnapshot* info,
                       WadeParticle* particles, uint32_t capacity);
 // Suitable for a NativeFinalizer as well as explicit worker shutdown.
