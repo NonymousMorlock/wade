@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Replay fixed forcing with one worker on a competing logical CPU or its SMT sibling."""
 import argparse
+from contextlib import contextmanager
 import csv
 import hashlib
 import itertools
@@ -48,30 +49,37 @@ def signatures(path, steps):
     return digest.hexdigest()
 
 
-def trial(settings, root, library, cpus, contender_cpu, frames, warmup, member):
+@contextmanager
+def competing_load(contender_cpu, cpus):
+    if contender_cpu is None:
+        yield None
+        return
     helper = None
-    load = None
+    load = {}
     try:
-        if contender_cpu is not None:
-            helper = subprocess.Popen([sys.executable, str(Path(__file__).with_name('probe_solver_contention.py')),
-                                       '--contender', str(contender_cpu), str(os.getpid())],
-                                      text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-            if helper.stdout.readline().strip() != 'ready':
-                raise RuntimeError('Contention helper failed')
-            helper.stdin.write('start\n')
-            helper.stdin.flush()
-            if helper.stdout.readline().strip() != 'active':
-                raise RuntimeError('Contention helper did not start')
-        replay(settings, library, root, frames, True)
-        if helper:
-            helper.send_signal(signal.SIGUSR1)
-            load = json.loads(helper.stdout.readline())
-            if helper.wait(timeout=5) or load['cpu_s'] <= 0 or not set(map(str, cpus)) <= set(load['observed_affinity_masks']):
-                raise ValueError('Helper failed to observe the bound team during contention')
+        helper = subprocess.Popen([sys.executable, str(Path(__file__).with_name('probe_solver_contention.py')),
+                                   '--contender', str(contender_cpu), str(os.getpid())],
+                                  text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        if helper.stdout.readline().strip() != 'ready':
+            raise RuntimeError('Contention helper failed')
+        helper.stdin.write('start\n')
+        helper.stdin.flush()
+        if helper.stdout.readline().strip() != 'active':
+            raise RuntimeError('Contention helper did not start')
+        yield load
+        helper.send_signal(signal.SIGUSR1)
+        load.update(json.loads(helper.stdout.readline()))
+        if helper.wait(timeout=5) or load['cpu_s'] <= 0 or not set(map(str, cpus)) <= set(load['observed_affinity_masks']):
+            raise ValueError('Helper failed to observe the bound team during contention')
     finally:
         if helper and helper.poll() is None:
             helper.terminate()
             helper.wait(timeout=5)
+
+
+def trial(settings, root, library, cpus, contender_cpu, frames, warmup, member):
+    with competing_load(contender_cpu, cpus) as load:
+        replay(settings, library, root, frames, True)
     native = root / 'world-1-steps.csv'
     steps = frames * 100 // 9
     signature = signatures(native, steps)
