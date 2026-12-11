@@ -33,7 +33,7 @@ dependencies:
 
 dev_dependencies:
   bloc_lint: ^0.4.3
-  bloc_test: ^10.0.0
+  bloc_test: ^10.0.2
   bloc_tools: ^0.1.0-dev.25
   flutter_test:
     sdk: flutter
