@@ -20,7 +20,7 @@ dependencies:
     sdk: flutter
   flutter_recorder: 2.0.8
   flutter_scene: ^0.24.6
-  flutter_soloud: 5.5.1
+  flutter_soloud: 5.5.2
   get_it: ^9.3.0
   hooks: ^2.2.0
   http: ^1.6.0
