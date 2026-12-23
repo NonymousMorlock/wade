@@ -69,10 +69,10 @@ packages:
     dependency: "direct dev"
     description:
       name: bloc_tools
-      sha256: "7de8a2053680b7e74bc6dec833fc8c328acc1b10c66e92dca03cc9705c60c66e"
+      sha256: "73c3234c1581ec8cfd7050ee5eab283995eb0402ff466fb318931acc72cdc4c6"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-dev.26"
+    version: "0.1.0-dev.27"
   boolean_selector:
     dependency: transitive
     description:
