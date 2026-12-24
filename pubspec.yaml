@@ -19,7 +19,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_recorder: 2.1.0
-  flutter_scene: ^0.24.6
+  flutter_scene: ^0.25.1
   flutter_soloud: 5.6.1
   get_it: ^9.3.0
   hooks: ^2.2.0
