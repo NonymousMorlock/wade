@@ -372,10 +372,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_recorder
-      sha256: "1db36bdb63ea1e3340600cebe093d450d023cfbdbb48d459194d84d14e72fc4e"
+      sha256: "9e718c97b0650e793da46d16c13a9ab767e8f14b1d1432837d20103c6a913a3b"
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.0"
+    version: "2.2.0"
   flutter_scene:
     dependency: "direct main"
     description:
