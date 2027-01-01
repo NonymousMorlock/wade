@@ -53,10 +53,10 @@ packages:
     dependency: "direct dev"
     description:
       name: bloc_lint
-      sha256: "59f63985a04031530f7575404fb48d2290889762de3f97eed52c0cd6e4f737b0"
+      sha256: "8949680987597ace9e3144dc3d00efdd4fa94ec822252bff6c6b66311900cf94"
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.4"
+    version: "0.4.5"
   bloc_test:
     dependency: "direct dev"
     description:

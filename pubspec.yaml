@@ -32,7 +32,7 @@ dependencies:
     path: packages/wade_fluid
 
 dev_dependencies:
-  bloc_lint: ^0.4.3
+  bloc_lint: ^0.4.5
   bloc_test: ^10.0.2
   bloc_tools: ^0.1.0-dev.28
   flutter_test:
